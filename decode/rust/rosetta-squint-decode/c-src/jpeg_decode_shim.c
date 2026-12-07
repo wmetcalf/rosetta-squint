@@ -14,12 +14,12 @@
  *       const unsigned char *bytes, size_t len,
  *       size_t max_pixels,
  *       unsigned int *out_width, unsigned int *out_height,
- *       unsigned char **out_buf
+ *       unsigned char *(*alloc)(void *ctx, size_t size), void *alloc_ctx
  *   );
  *
  * Return codes:
- *      0  success - *out_buf is a malloc'd width x height x 3 RGB buffer
- *                   (free via rid_free_buf); *out_width and *out_height populated
+ *      0  success - the buffer returned by alloc() holds width x height x 3
+ *                   RGB bytes; *out_width and *out_height populated
  *     -1  CMYK / YCCK color space (UnsupportedFeature)
  *     -2  image_width*image_height > max_pixels (ImageTooLarge)
  *     -3  unexpected output_components != 3
@@ -28,7 +28,9 @@
  *   1000+ libjpeg fatal error; (rc - 1000) is the libjpeg msg_code
  *         (CorruptInput / Truncated)
  *
- * On any non-zero return, *out_buf is NULL.
+ * alloc() is called at most once, after the pixel limit has been checked. The
+ * caller owns that buffer and frees it whatever the return code; after a
+ * non-zero return its contents are a partial decode and must be discarded.
  */
 
 #include <stdint.h>
@@ -73,17 +75,24 @@ static void rid_output_message(j_common_ptr cinfo) {
     (void) cinfo;
 }
 
+/* Called once, after the dimensions are known, to obtain `size` bytes for the
+ * RGB output. Returns NULL on allocation failure. The caller owns the memory,
+ * so the pixels are decoded straight into their final buffer. */
+typedef unsigned char *(*rid_alloc_fn)(void *ctx, size_t size);
+
 int rid_decode_jpeg(
     const unsigned char *bytes, size_t len,
     size_t max_pixels,
     unsigned int *out_width, unsigned int *out_height,
-    unsigned char **out_buf
+    rid_alloc_fn alloc, void *alloc_ctx
 ) {
     struct jpeg_decompress_struct cinfo;
     struct rid_error_mgr jerr;
-    unsigned char *buf = NULL;
+    /* The output buffer belongs to the caller: it is obtained through
+     * `alloc` and released by the caller on every path, including the
+     * longjmp recovery path below, so nothing here can leak it. */
+    unsigned char *buf;
 
-    *out_buf = NULL;
     *out_width = 0;
     *out_height = 0;
 
@@ -97,7 +106,6 @@ int rid_decode_jpeg(
          * may be in any state — destroy is safe even on a half-initialized
          * struct (jpeg_destroy_decompress is documented to be idempotent). */
         jpeg_destroy_decompress(&cinfo);
-        if (buf) free(buf);
         return RID_ERR_LIBJPEG_BASE + jerr.err_code;
     }
 
@@ -138,7 +146,7 @@ int rid_decode_jpeg(
 
     size_t row_stride = (size_t)cinfo.output_width * 3;
     size_t total_size = row_stride * (size_t)cinfo.output_height;
-    buf = (unsigned char *)malloc(total_size);
+    buf = alloc(alloc_ctx, total_size);
     if (!buf) {
         jpeg_destroy_decompress(&cinfo);
         return RID_ERR_ALLOC;
@@ -153,11 +161,6 @@ int rid_decode_jpeg(
     jpeg_finish_decompress(&cinfo);
     *out_width = cinfo.output_width;
     *out_height = cinfo.output_height;
-    *out_buf = buf;
     jpeg_destroy_decompress(&cinfo);
     return RID_OK;
-}
-
-void rid_free_buf(unsigned char *buf) {
-    if (buf) free(buf);
 }

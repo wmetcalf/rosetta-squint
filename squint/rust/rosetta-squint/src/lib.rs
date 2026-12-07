@@ -15,9 +15,12 @@ use std::io::Read;
 use std::path::Path;
 
 use image::{DynamicImage, ImageBuffer, Rgb, Rgba};
-use rosetta_squint_decode::{decode as rid_decode, Channels, DecodeError, DecodedImage, Format};
+use rosetta_squint_decode::{
+    decode_with_limits as rid_decode_with_limits, Channels, DecodeError, DecodedImage, Format,
+};
 use rosetta_squint_hash::ImageHashError;
 
+pub use rosetta_squint_decode::DecodeLimits;
 pub use rosetta_squint_hash::{
     hex_to_flathash, hex_to_hash, hex_to_multihash, Hash, ImageMultiHash,
 };
@@ -98,19 +101,16 @@ fn alpha_is_transparency_key(bytes: &[u8], d: &DecodedImage) -> bool {
     }
 }
 
-fn drop_alpha(d: DecodedImage) -> DecodedImage {
-    let data = d
-        .data
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .flat_map(|p| [p[0], p[1], p[2]])
-        .collect();
-    DecodedImage {
-        data,
-        channels: Channels::Rgb,
-        ..d
+fn drop_alpha(mut d: DecodedImage) -> DecodedImage {
+    // Compact RGBA to RGB in place: no second full-size buffer.
+    let pixels = d.data.len() / 4;
+    for i in 1..pixels {
+        d.data.copy_within(i * 4..i * 4 + 3, i * 3);
     }
+    d.data.truncate(pixels * 3);
+    d.data.shrink_to_fit();
+    d.channels = Channels::Rgb;
+    d
 }
 
 // ── Public decode helpers ────────────────────────────────────────────────────
@@ -122,7 +122,30 @@ fn drop_alpha(d: DecodedImage) -> DecodedImage {
 /// rather than returned as an alpha channel, matching Pillow's `Image.open()`
 /// and the Python reference hashes (squint/SPEC.md §2).
 pub fn decode_to_image(bytes: &[u8]) -> Result<DynamicImage, RosettaError> {
-    let decoded = rid_decode(bytes)?;
+    decode_to_image_with_limits(bytes, &DecodeLimits::default())
+}
+
+/// Like [`decode_to_image`], but with caller-supplied resource limits.
+///
+/// Use this when the input is untrusted and the default 268-megapixel cap
+/// (several GB of peak memory for one image) is more than the caller can
+/// afford. `DecodeLimits::default()` reproduces [`decode_to_image`] exactly;
+/// a lower pixel cap only turns images above it into an `ImageTooLarge`
+/// error and never changes the pixels or hash of an image that decodes.
+///
+/// ```no_run
+/// use rosetta_squint::{decode_to_image_with_limits, DecodeLimits};
+///
+/// let limits = DecodeLimits::default()
+///     .with_max_pixels(32 * 1024 * 1024)
+///     .with_heic_fuel(Some(20_000_000_000));
+/// let img = decode_to_image_with_limits(&std::fs::read("in.png").unwrap(), &limits);
+/// ```
+pub fn decode_to_image_with_limits(
+    bytes: &[u8],
+    limits: &DecodeLimits,
+) -> Result<DynamicImage, RosettaError> {
+    let decoded = rid_decode_with_limits(bytes, limits)?;
     let decoded = if alpha_is_transparency_key(bytes, &decoded) {
         drop_alpha(decoded)
     } else {

@@ -2,8 +2,8 @@
 
 use image::DynamicImage;
 
-use crate::average::rgb_to_gray;
-use crate::internal::{db4, haar, img_rgb, lanczos};
+use crate::average::gray_resized;
+use crate::internal::{db4, haar};
 use crate::{Hash, ImageHashError};
 
 pub fn whash_haar(img: &DynamicImage, hash_size: usize) -> Result<Hash, ImageHashError> {
@@ -14,10 +14,8 @@ pub fn whash_haar(img: &DynamicImage, hash_size: usize) -> Result<Hash, ImageHas
         return Err(ImageHashError::NotPowerOfTwo(hash_size));
     }
 
-    let rgb = img_rgb::to_rgb(img);
-    let gray = rgb_to_gray(&rgb);
-    let h = gray.len();
-    let w = gray[0].len();
+    let (w, h) = image::GenericImageView::dimensions(img);
+    let (w, h) = (w as usize, h as usize);
 
     let min_side = w.min(h);
     let image_natural_scale = 1usize << (min_side as f64).log2().floor() as usize;
@@ -33,7 +31,7 @@ pub fn whash_haar(img: &DynamicImage, hash_size: usize) -> Result<Hash, ImageHas
     }
     let dwt_level = ll_max_level - level;
 
-    let resized = lanczos::resize(&gray, image_scale, image_scale);
+    let resized = gray_resized(img, image_scale, image_scale);
     let mut pixels: Vec<Vec<f64>> = Vec::with_capacity(image_scale);
     for y in 0..image_scale {
         let mut row = Vec::with_capacity(image_scale);
@@ -88,10 +86,8 @@ pub fn whash_db4(img: &DynamicImage, hash_size: usize) -> Result<Hash, ImageHash
         return Err(ImageHashError::NotPowerOfTwo(hash_size));
     }
 
-    let rgb = img_rgb::to_rgb(img);
-    let gray = rgb_to_gray(&rgb);
-    let h = gray.len();
-    let w = gray[0].len();
+    let (w, h) = image::GenericImageView::dimensions(img);
+    let (w, h) = (w as usize, h as usize);
 
     let min_side = w.min(h);
     let image_natural_scale = 1usize << (min_side as f64).log2().floor() as usize;
@@ -107,7 +103,7 @@ pub fn whash_db4(img: &DynamicImage, hash_size: usize) -> Result<Hash, ImageHash
     }
     let dwt_level = ll_max_level - level;
 
-    let resized = lanczos::resize(&gray, image_scale, image_scale);
+    let resized = gray_resized(img, image_scale, image_scale);
     let mut pixels: Vec<Vec<f64>> = Vec::with_capacity(image_scale);
     for y in 0..image_scale {
         let mut row = Vec::with_capacity(image_scale);
@@ -174,10 +170,8 @@ pub fn whash_db4_robust(img: &DynamicImage, hash_size: usize) -> Result<Hash, Im
         return Err(ImageHashError::NotPowerOfTwo(hash_size));
     }
 
-    let rgb = img_rgb::to_rgb(img);
-    let gray = rgb_to_gray(&rgb);
-    let h = gray.len();
-    let w = gray[0].len();
+    let (w, h) = image::GenericImageView::dimensions(img);
+    let (w, h) = (w as usize, h as usize);
 
     let min_side = w.min(h);
     let image_natural_scale = 1usize << (min_side as f64).log2().floor() as usize;
@@ -193,7 +187,7 @@ pub fn whash_db4_robust(img: &DynamicImage, hash_size: usize) -> Result<Hash, Im
     }
     let dwt_level = ll_max_level - level;
 
-    let resized = lanczos::resize(&gray, image_scale, image_scale);
+    let resized = gray_resized(img, image_scale, image_scale);
     let mut pixels: Vec<Vec<f64>> = Vec::with_capacity(image_scale);
     for y in 0..image_scale {
         let mut row = Vec::with_capacity(image_scale);

@@ -1,11 +1,11 @@
 use crate::error::{DecodeError, DecodeErrorKind};
-use crate::limits::check_dimensions;
+use crate::limits::{check_dimensions, DecodeLimits};
 use crate::types::{Channels, DecodedImage, Format};
 
 use image::{ColorType, DynamicImage, ImageBuffer, Luma, Rgb};
 use std::io::Cursor;
 
-pub(crate) fn decode_png(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+pub(crate) fn decode_png(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
     // Peek at the magic bytes: if they don't match PNG, return UnsupportedFormat.
     // (detect_format already filters this before we're called, but guard defensively.)
     if bytes.len() < 8
@@ -32,13 +32,14 @@ pub(crate) fn decode_png(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
     if bytes.len() >= 24 {
         let png_width = u32::from_be_bytes(bytes[16..20].try_into().unwrap()) as usize;
         let png_height = u32::from_be_bytes(bytes[20..24].try_into().unwrap()) as usize;
-        check_dimensions(png_width, png_height, Format::Png)?;
+        check_dimensions(png_width, png_height, Format::Png, limits.max_pixels())?;
     }
 
-    let reader = image::ImageReader::with_format(
+    let mut reader = image::ImageReader::with_format(
         Cursor::new(bytes),
         image::ImageFormat::Png,
     );
+    reader.limits(limits.image_limits());
 
     let img = match reader.decode() {
         Ok(i) => i,
@@ -180,9 +181,9 @@ pub(crate) fn decode_png(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
     // image crate expands to Rgb8 or Rgba8), use the standard conversions.
     // image crate's to_rgb8()/to_rgba8() match PIL for these types.
     let data: Vec<u8> = if has_alpha {
-        img.to_rgba8().into_raw()
+        img.into_rgba8().into_raw()
     } else {
-        img.to_rgb8().into_raw()
+        img.into_rgb8().into_raw()
     };
 
     Ok(DecodedImage {

@@ -14,8 +14,8 @@
 
 use image::DynamicImage;
 
-use crate::average::rgb_to_gray;
-use crate::internal::{dct, img_rgb, lanczos};
+use crate::average::gray_resized;
+use crate::internal::dct;
 use crate::{Hash, ImageHashError};
 
 /// ε threshold for the snap-to-threshold tie-break used by `phash`,
@@ -38,9 +38,7 @@ pub fn phash_with_factor(
     }
     let img_size = hash_size * highfreq_factor;
 
-    let rgb = img_rgb::to_rgb(img);
-    let gray = rgb_to_gray(&rgb);
-    let resized = lanczos::resize(&gray, img_size, img_size);
+    let resized = gray_resized(img, img_size, img_size);
 
     let mut doubles: Vec<Vec<f64>> = Vec::with_capacity(img_size);
     for y in 0..img_size {
@@ -95,9 +93,7 @@ pub fn phash_simple_with_factor(
     }
     let img_size = hash_size * highfreq_factor;
 
-    let rgb = img_rgb::to_rgb(img);
-    let gray = rgb_to_gray(&rgb);
-    let resized = lanczos::resize(&gray, img_size, img_size);
+    let resized = gray_resized(img, img_size, img_size);
 
     // Convert to f64 pixel rows
     let mut doubles: Vec<Vec<f64>> = Vec::with_capacity(img_size);

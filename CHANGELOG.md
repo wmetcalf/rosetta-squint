@@ -4,6 +4,54 @@ All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https:
 
 ## [Unreleased]
 
+Rust only: **`rosetta-squint-decode` 1.1.3 → 1.2.0**, **`rosetta-squint-hash` 1.0.1 → 1.0.2**
+and **`rosetta-squint` 1.1.3 → 1.2.0** (not yet published). No hash or pixel output changes; the default limits are unchanged, so
+`decode()` behaves as before and the cross-port `MAX_PIXELS` in `decode/spec/SPEC.md` §3.1
+still holds.
+
+### Added
+
+- `DecodeLimits` and `decode_with_limits()` (decode crate), `decode_to_image_with_limits()`
+  and a `DecodeLimits` re-export (umbrella crate). Callers decoding untrusted input can lower
+  the pixel cap below `MAX_PIXELS` (it cannot be raised) and set a HEIC fuel budget that bounds
+  the CPU time of the WebAssembly HEVC decoder. Exceeding either returns `ImageTooLarge`.
+  At the default cap a 33 KB PNG still costs about 1 GB of peak memory through decode + hash.
+- `heic_module_source()` reports whether the HEIC module was loaded precompiled or compiled
+  at run time.
+
+### Changed
+
+- Peak memory for decode + hash is now close to the decoded image itself. A 12-megapixel
+  JPEG or PNG went from about 135 MB to about 50 MB, and the 268-megapixel worst case from
+  about 2.7 GB to about 1 GB. Every hash is unchanged.
+  - Hashing no longer builds two full RGB copies and a grayscale copy of the image: rows are
+    converted and resized as they are read (`phash`, `phash_simple`, `dhash`,
+    `dhash_vertical`, `average_hash`, `colorhash`, and the three `whash` variants).
+    `crop_resistant_hash` still uses full-size buffers.
+  - JPEG and WebP decode straight into the returned buffer instead of a second one that was
+    then copied. PNG, GIF and TIFF hand over the decoder's buffer instead of cloning it, and
+    GIF and TIFF drop alpha in place.
+- HEIC: the WebAssembly module is compiled to native code by `build.rs` and embedded, instead
+  of being compiled the first time a HEIC image is decoded. The first HEIC decode in a
+  process went from about 0.6 s and 84 MB to under 10 ms and 16 MB; the 68 MB difference was
+  compiler working memory that stayed in the process. The precompiled code targets the
+  baseline CPU of the build target. If it cannot be built or loaded (cross-compiling to
+  another architecture, or `ROSETTA_SQUINT_HEIC_JIT` set at build time) the module is
+  compiled at run time as before.
+- HEIC: there is now one fuel-metered module for both `decode()` and `decode_with_limits()`;
+  `decode()` runs it with an effectively unlimited budget.
+- Building `rosetta-squint-decode` now also builds wasmtime for the build host.
+
+### Fixed
+
+- JPEG: the C shim leaked the whole output buffer (width × height × 3 bytes) whenever libjpeg
+  hit a fatal error after decoding had started, because the buffer pointer was a non-`volatile`
+  local read after `longjmp`. A truncated or corrupt 4000×4000 JPEG leaked 48 MB per call.
+- BMP RLE: the intermediate index buffer used 8 bytes per pixel instead of 1.
+- HEIC: the decoded size reported by the WebAssembly module is now checked against the pixel
+  cap before the host allocates for it, and inputs over 2 GiB are rejected up front.
+- PNG, GIF and TIFF decoders now receive an allocation limit derived from the pixel cap.
+
 ## [1.1.8] — unreleased
 
 Transparency-key hash fix. Affects the native decode and umbrella packages:

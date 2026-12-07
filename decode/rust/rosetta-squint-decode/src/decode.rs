@@ -4,22 +4,29 @@ use crate::heic::decode_heic;
 use crate::png::decode_png;
 use crate::tiff::decode_tiff;
 use crate::error::{DecodeError, DecodeErrorKind};
+use crate::limits::DecodeLimits;
 use crate::types::{DecodedImage, Format};
 use crate::webp::decode_webp;
 
 /// Decode auto-detects the format from magic bytes and decodes.
 pub fn decode(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+    decode_with_limits(bytes, &DecodeLimits::default())
+}
+
+/// Like [`decode`], with caller-supplied resource limits. Use this for
+/// untrusted input; see [`DecodeLimits`].
+pub fn decode_with_limits(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
     let fmt = detect_format(bytes).ok_or_else(|| {
         DecodeError::new(DecodeErrorKind::UnsupportedFormat, None, "")
     })?;
     match fmt {
-        Format::Bmp => decode_bmp(bytes),
-        Format::Gif => decode_gif(bytes),
-        Format::Heic => decode_heic(bytes),
-        Format::Jpeg => crate::jpeg::decode_jpeg(bytes),
-        Format::Png => decode_png(bytes),
-        Format::Tiff => decode_tiff(bytes),
-        Format::Webp => decode_webp(bytes),
+        Format::Bmp => decode_bmp(bytes, limits),
+        Format::Gif => decode_gif(bytes, limits),
+        Format::Heic => decode_heic(bytes, limits),
+        Format::Jpeg => crate::jpeg::decode_jpeg(bytes, limits),
+        Format::Png => decode_png(bytes, limits),
+        Format::Tiff => decode_tiff(bytes, limits),
+        Format::Webp => decode_webp(bytes, limits),
         other => Err(DecodeError::new(DecodeErrorKind::UnsupportedFormat, Some(other), "")),
     }
 }

@@ -20,10 +20,8 @@ pub fn colorhash(img: &DynamicImage, binbits: usize) -> Result<Hash, ImageHashEr
     if binbits > 30 {
         return Err(ImageHashError::InvalidBinbits(binbits));
     }
-    let rgb = img_rgb::to_rgb(img);
-    let h = rgb.len();
-    let w = rgb[0].len();
-    let n: u64 = (w as u64) * (h as u64);
+    let (w, h) = image::GenericImageView::dimensions(img);
+    let n: u64 = u64::from(w) * u64::from(h);
 
     let mut black_count: u64 = 0;
     let mut gray_count: u64 = 0;
@@ -31,11 +29,9 @@ pub fn colorhash(img: &DynamicImage, binbits: usize) -> Result<Hash, ImageHashEr
     let mut faint_bins = [0u64; 6];
     let mut bright_bins = [0u64; 6];
 
-    for y in 0..h {
-        for x in 0..w {
-            let r = rgb[y][x][0];
-            let g = rgb[y][x][1];
-            let b = rgb[y][x][2];
+    img_rgb::for_each_rgb_row(img, |row| {
+        for p in row.chunks_exact(3) {
+            let (r, g, b) = (p[0], p[1], p[2]);
             let l = pil_gray::to_gray(r, g, b) as i32;
             if l < 32 {
                 black_count += 1;
@@ -55,7 +51,7 @@ pub fn colorhash(img: &DynamicImage, binbits: usize) -> Result<Hash, ImageHashEr
                 bright_bins[hue_bin] += 1;
             }
         }
-    }
+    });
 
     let max_val: u64 = 1u64 << binbits;
     let c = colorful_count.max(1);

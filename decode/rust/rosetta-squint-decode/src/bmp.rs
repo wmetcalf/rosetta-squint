@@ -1,5 +1,5 @@
 use crate::error::{DecodeError, DecodeErrorKind};
-use crate::limits::check_dimensions;
+use crate::limits::{check_dimensions, DecodeLimits};
 use crate::types::{Channels, DecodedImage, Format};
 
 const BI_RGB: u32 = 0;
@@ -25,9 +25,9 @@ struct BmpHeader {
     dib_header_size: usize,
 }
 
-pub(crate) fn decode_bmp(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+pub(crate) fn decode_bmp(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
     let hdr = parse_bmp_header(bytes)?;
-    check_dimensions(hdr.width, hdr.height, Format::Bmp)?;
+    check_dimensions(hdr.width, hdr.height, Format::Bmp, limits.max_pixels())?;
     match (hdr.compression, hdr.bit_count) {
         (BI_RGB, 24) => decode_rgb24(bytes, &hdr),
         (BI_RGB, 32) => decode_rgb32(bytes, &hdr),
@@ -519,7 +519,9 @@ fn decode_rle(bytes: &[u8], hdr: &BmpHeader, bits_per_pixel: u32) -> Result<Deco
     // Pillow accumulates pixel indices into a flat buffer in file-scanline order,
     // then calls set_as_raw with direction=-1 (bottom-up) or +1 (top-down).
     let total = xsize * ysize;
-    let mut data_buf: Vec<usize> = Vec::with_capacity(total);
+    // One byte per palette index (every value pushed is <= 0xFF). This was
+    // Vec<usize>: 8 bytes per pixel, 2 GiB at the pixel cap.
+    let mut data_buf: Vec<u8> = Vec::with_capacity(total);
     let mut x: usize = 0;
     let mut pos = hdr.pixel_data_offset;
     let end = bytes.len();
@@ -542,15 +544,15 @@ fn decode_rle(bytes: &[u8], hdr: &BmpHeader, bits_per_pixel: u32) -> Result<Deco
             };
             if bits_per_pixel == 8 {
                 for _ in 0..clipped {
-                    data_buf.push(data_byte);
+                    data_buf.push(data_byte as u8);
                 }
             } else {
                 // RLE4: alternating high/low nibble
                 for i in 0..clipped {
                     if i % 2 == 0 {
-                        data_buf.push((data_byte >> 4) & 0xF);
+                        data_buf.push(((data_byte >> 4) & 0xF) as u8);
                     } else {
-                        data_buf.push(data_byte & 0xF);
+                        data_buf.push((data_byte & 0xF) as u8);
                     }
                 }
             }
@@ -601,14 +603,14 @@ fn decode_rle(bytes: &[u8], hdr: &BmpHeader, bits_per_pixel: u32) -> Result<Deco
                     }
                     if bits_per_pixel == 8 {
                         for i in 0..byte_count {
-                            data_buf.push(bytes[pos + i] as usize);
+                            data_buf.push(bytes[pos + i]);
                         }
                     } else {
                         // RLE4: emit both nibbles of each byte read
                         for i in 0..byte_count {
                             let bv = bytes[pos + i] as usize;
-                            data_buf.push((bv >> 4) & 0xF);
-                            data_buf.push(bv & 0xF);
+                            data_buf.push(((bv >> 4) & 0xF) as u8);
+                            data_buf.push((bv & 0xF) as u8);
                         }
                     }
                     x += num_abs;
@@ -643,7 +645,7 @@ fn decode_rle(bytes: &[u8], hdr: &BmpHeader, bits_per_pixel: u32) -> Result<Deco
             ysize - 1 - buf_row
         };
         for col in 0..xsize {
-            let mut pal_idx = data_buf[buf_row * xsize + col];
+            let mut pal_idx = data_buf[buf_row * xsize + col] as usize;
             if pal_idx >= entry_count {
                 pal_idx = entry_count - 1;
             }
