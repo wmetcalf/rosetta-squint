@@ -153,7 +153,7 @@ struct FirstFrame {
 
 fn gif_color_table(bytes: &[u8], off: usize, n: usize) -> Option<Vec<[u8; 3]>> {
     let raw = bytes.get(off..off.checked_add(n * 3)?)?;
-    Some(raw.chunks_exact(3).map(|c| [c[0], c[1], c[2]]).collect())
+    Some(raw.as_chunks::<3>().0.to_vec())
 }
 
 /// Walk the blocks up to the first image descriptor. The transparency index

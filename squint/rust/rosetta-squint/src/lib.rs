@@ -101,7 +101,9 @@ fn alpha_is_transparency_key(bytes: &[u8], d: &DecodedImage) -> bool {
 fn drop_alpha(d: DecodedImage) -> DecodedImage {
     let data = d
         .data
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .flat_map(|p| [p[0], p[1], p[2]])
         .collect();
     DecodedImage {
