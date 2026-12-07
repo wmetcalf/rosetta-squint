@@ -28,19 +28,23 @@ the reference and is not re-cut; `rosetta-squint-hash` is unchanged everywhere.
 - **Rust, Go, JS, Java — PNG colour-key tRNS (colour types 0 and 2) no longer
   becomes alpha.** Pillow ignores the key (`L` / `I;16` / `RGB` + `info`); the
   decoders synthesized an alpha channel from it (JS also zeroed the RGB of keyed
-  pixels). They now return the opaque samples. 16-bit grayscale with a key clips
+  pixels; JS now removes only a CRC-valid tRNS that Pillow would read). They now
+  return the opaque samples. 16-bit grayscale with a key clips
   to 255 like Pillow's `I;16 → L` (Go previously shifted).
 - **Rust, Go, JS, Java, Swift — GIFs whose first frame is smaller than the logical
   screen.** Pixels outside the frame take the transparency index (else index 0),
   as Pillow does, instead of the background-colour index; Go returned only the
-  frame rectangle and ignored a local-only colour table. Decode SPEC §12 now
-  states the rule.
+  frame rectangle and ignored a local-only colour table. The transparency index
+  is now sticky across Graphic Control Extensions before the first image, as in
+  Pillow (a later GCE without the flag cleared it). Rust now refuses a first
+  frame that extends beyond the logical screen, like the other ports (it
+  returned a clipped image). Decode SPEC §12 states the rules.
 - **Go — palette PNG alpha detection** scans the palette instead of the first
   pixel (output channels could differ; hashes were unaffected).
 
 ### Tests
 
-- **`squint/spec/goldens.json`: 166 hash vectors** (phash / dhash / average_hash /
+- **`squint/spec/goldens.json`: 167 hash vectors** (phash / dhash / average_hash /
   colorhash) over the new `squint/spec/fixtures` (palette + tRNS single / multi /
   full alpha and 1/4-bit, colour-key gray 1/2/4/8/16-bit and RGB 8/16-bit, LA,
   RGBA, 16-bit, GIF transparency / animation / local palette / offset frame,

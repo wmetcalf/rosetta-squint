@@ -231,8 +231,7 @@ func gifFirstFrame(b []byte) (gifFrameInfo, bool) {
 					break
 				}
 				if isGCE && sz >= 4 && pos+3 < len(b) {
-					transparent = -1
-					if b[pos]&0x01 != 0 {
+					if b[pos]&0x01 != 0 { // sticky, like Pillow
 						transparent = int(b[pos+3])
 					}
 					isGCE = false

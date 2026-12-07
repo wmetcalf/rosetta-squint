@@ -43,8 +43,8 @@ fn gif_has_transparency(bytes: &[u8]) -> bool {
                             return true;
                         }
                     }
-                    // This GCE belongs to the first image — if it has no transparency, stop.
-                    // Skip extension sub-blocks
+                    // No flag here: keep scanning. Pillow takes the index from
+                    // any flagged GCE before the first image and never clears it.
                     i += 2;
                     while i < bytes.len() {
                         let sub_len = bytes[i] as usize;
@@ -54,8 +54,6 @@ fn gif_has_transparency(bytes: &[u8]) -> bool {
                         }
                         i += sub_len;
                     }
-                    // After the GCE we expect the image descriptor (0x2C), don't keep scanning
-                    return false;
                 } else {
                     // Other extension — skip it
                     i += 2;
@@ -121,6 +119,16 @@ pub(crate) fn decode_gif(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
         (img.to_rgb8().into_raw(), Channels::Rgb)
     };
     if let Some(frame) = gif_first_frame(bytes) {
+        // Pillow grows the canvas to fit a first frame that extends past the
+        // logical screen; the image crate clips it. Refuse rather than return
+        // pixels Pillow would not (Go, JS and Java also refuse).
+        if frame.left + frame.width > width || frame.top + frame.height > height {
+            return Err(DecodeError::new(
+                DecodeErrorKind::CorruptInput,
+                Some(Format::Gif),
+                "first frame extends beyond the logical screen".to_string(),
+            ));
+        }
         fill_outside_first_frame(&mut data, width, height, channels, &frame);
     }
     Ok(DecodedImage {
@@ -174,7 +182,10 @@ fn gif_first_frame(bytes: &[u8]) -> Option<FirstFrame> {
                     }
                     if is_gce && first && size >= 4 {
                         let flags = *bytes.get(pos)?;
-                        transparent = (flags & 1 != 0).then_some(*bytes.get(pos + 3)?);
+                        // Sticky: Pillow never clears info["transparency"].
+                        if flags & 1 != 0 {
+                            transparent = Some(*bytes.get(pos + 3)?);
+                        }
                     }
                     first = false;
                     pos += size;

@@ -470,7 +470,12 @@ matching PIL's default `.convert('RGB')` or `.convert('RGBA')` semantics.
 frame's image descriptor take the transparency index (alpha 0) when the frame
 has one, else palette index 0 — Pillow's `GifImagePlugin.load_prepare`. The
 logical-screen background-colour index is never used. The palette is the first
-frame's local colour table when present, else the global table.
+frame's local colour table when present, else the global table. The
+transparency index comes from the last Graphic Control Extension before the
+first image that has the transparency flag set; a later GCE without the flag
+does not clear it (Pillow never clears `info["transparency"]`). A first frame
+that extends beyond the logical screen is refused (`corruptInput`): Pillow
+grows the canvas, the ports do not.
 
 **Hashing note:** the alpha channel produced for palette/GIF transparency is a
 transparency *key*, which `rosetta-squint` drops before hashing (squint/SPEC.md

@@ -54,11 +54,16 @@ function crc32(bytes: Uint8Array, start: number, end: number): number {
  * PNG. Those types carry transparency only as a colour key: Pillow opens them
  * as 1/L/I;16/RGB with info["transparency"] and the golden generator converts
  * them to RGB, so the key never touches the samples (SPEC §11). pngjs instead
- * zeroes all four channels of every key-coloured pixel. Malformed chunk
- * structure or a tRNS CRC mismatch returns the input unchanged so pngjs still
- * reports the canonical error.
+ * zeroes all four channels of every key-coloured pixel. A tRNS is removed only
+ * when IHDR comes first and its CRC is valid; before IDAT it must also hold at
+ * least the key (2 bytes for type 0, 6 for type 2: Pillow reads that prefix).
+ * Pillow ignores a tRNS after IDAT. Anything else returns the input unchanged
+ * so pngjs still reports the canonical error.
  */
-function stripColourKeyTrns(bytes: Uint8Array): Uint8Array {
+function stripColourKeyTrns(bytes: Uint8Array, colourType: number): Uint8Array {
+  if (String.fromCharCode(...bytes.subarray(12, 16)) !== "IHDR") return bytes;
+  const keyLength = colourType === 0 ? 2 : 6;
+  let seenIdat = false;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const kept: Array<[number, number]> = [];
   let pos = 8;
@@ -69,7 +74,11 @@ function stripColourKeyTrns(bytes: Uint8Array): Uint8Array {
     const end = pos + 12 + length;
     if (end > bytes.length) return bytes;
     const type = String.fromCharCode(bytes[pos + 4]!, bytes[pos + 5]!, bytes[pos + 6]!, bytes[pos + 7]!);
+    if (type === "IDAT") seenIdat = true;
     if (type === "tRNS") {
+      // Pillow stops reading chunks at the first IDAT, so a later tRNS is
+      // ignored there and is removed here whatever its length.
+      if (!seenIdat && length < keyLength) return bytes;
       if (crc32(bytes, pos + 4, pos + 8 + length) !== view.getUint32(pos + 8 + length, false)) return bytes;
       kept.push([keepFrom, pos]);
       keepFrom = end;
@@ -97,7 +106,7 @@ export function decodePng(bytes: Uint8Array): DecodedImage {
   }
 
   const colourType = bytes.length > PNG_IHDR_COLORTYPE_OFFSET ? bytes[PNG_IHDR_COLORTYPE_OFFSET] : undefined;
-  if (colourType === 0 || colourType === 2) bytes = stripColourKeyTrns(bytes);
+  if (colourType === 0 || colourType === 2) bytes = stripColourKeyTrns(bytes, colourType);
 
   const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const header = readPngHeaderBitDepth(bytes);

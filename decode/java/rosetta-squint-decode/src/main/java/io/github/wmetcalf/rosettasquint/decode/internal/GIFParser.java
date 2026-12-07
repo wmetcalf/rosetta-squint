@@ -171,11 +171,11 @@ final class GIFParser {
             skipSubBlocks();
         }
 
+        // Pillow sets info["transparency"] from every GCE with the flag set and
+        // never clears it, so a later GCE without the flag keeps the index.
         int transparentFlag = packed & 0x01;
         if (transparentFlag != 0) {
             tidxBox.value = tidx;
-        } else {
-            tidxBox.value = null;
         }
     }
 

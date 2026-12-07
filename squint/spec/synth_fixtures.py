@@ -186,6 +186,13 @@ def offset_gif(name: str, **kw) -> None:
 offset_gif("gif-offset-frame-trns.gif", transparency=2)
 offset_gif("gif-offset-frame.gif")
 
+# A second GCE without the transparency flag before frame 0: Pillow keeps the
+# first GCE's index (info["transparency"] is never cleared) and fills with it.
+multi = bytearray((out / "gif-offset-frame-trns.gif").read_bytes())
+gce = multi.index(b"\x21\xf9\x04")
+multi[gce + 8:gce + 8] = b"\x21\xf9\x04\x00\x00\x00\x00\x00"
+(out / "gif-offset-frame-multi-gce.gif").write_bytes(bytes(multi))
+
 # --- BMP / JPEG / WebP / TIFF ----------------------------------------------------
 save(rgb, "bmp-24.bmp", format="BMP")
 save(p16.convert("P", palette=Image.Palette.ADAPTIVE, colors=256), "bmp-8pal.bmp", format="BMP")

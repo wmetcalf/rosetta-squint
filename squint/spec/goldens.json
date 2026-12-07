@@ -94,6 +94,16 @@
       }
     },
     {
+      "path": "squint/spec/fixtures/gif-offset-frame-multi-gce.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c9c96cc9",
+        "dhash": "2cd2d2d2d20cd000",
+        "average_hash": "0000787878000000",
+        "colorhash": "e0000000e07000"
+      }
+    },
+    {
       "path": "squint/spec/fixtures/gif-offset-frame-trns.gif",
       "native": "exact",
       "hashes": {
