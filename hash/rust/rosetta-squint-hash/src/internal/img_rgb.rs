@@ -46,20 +46,21 @@ pub fn to_rgb(img: &DynamicImage) -> Vec<Vec<[u8; 3]>> {
 /// peak memory does not grow with the image size.
 pub fn for_each_rgb_row<F: FnMut(&[u8])>(img: &DynamicImage, mut f: F) {
     let (w, h) = img.dimensions();
-    let w = w as usize;
+    let (w, h) = (w as usize, h as usize);
     if w == 0 || h == 0 {
         return;
     }
     match img {
         DynamicImage::ImageRgb8(rgb) => {
-            for row in rgb.as_raw().chunks_exact(w * 3) {
+            // `take(h)`: the backing buffer may be longer than the image.
+            for row in rgb.as_raw().chunks_exact(w * 3).take(h) {
                 f(row);
             }
         }
         DynamicImage::ImageRgba8(rgba) => {
             // Same straight-alpha-on-black composite as `to_rgb`.
             let mut out = vec![0u8; w * 3];
-            for row in rgba.as_raw().chunks_exact(w * 4) {
+            for row in rgba.as_raw().chunks_exact(w * 4).take(h) {
                 for (dst, src) in out.chunks_exact_mut(3).zip(row.chunks_exact(4)) {
                     let a = u32::from(src[3]);
                     dst[0] = (u32::from(src[0]) * a / 255) as u8;
@@ -122,6 +123,22 @@ mod tests {
             out.push(row.chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect());
         });
         out
+    }
+
+    #[test]
+    fn row_streaming_ignores_storage_past_the_image() {
+        // `from_raw` accepts a buffer longer than width * height pixels; only
+        // the declared rows are image data.
+        let rgb = ImageBuffer::<Rgb<u8>, _>::from_raw(1, 1, vec![255, 255, 255, 0, 0, 0]).unwrap();
+        let img = DynamicImage::ImageRgb8(rgb);
+        assert_eq!(rows(&img), to_rgb(&img));
+        assert_eq!(rows(&img), vec![vec![[255, 255, 255]]]);
+
+        let rgba =
+            ImageBuffer::<Rgba<u8>, _>::from_raw(1, 1, vec![9, 8, 7, 255, 1, 2, 3, 255]).unwrap();
+        let img = DynamicImage::ImageRgba8(rgba);
+        assert_eq!(rows(&img), to_rgb(&img));
+        assert_eq!(rows(&img), vec![vec![[9, 8, 7]]]);
     }
 
     #[test]
