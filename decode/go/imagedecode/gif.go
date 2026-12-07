@@ -88,6 +88,16 @@ func decodeGif(b []byte) (DecodedImage, error) {
 
 	p, isPaletted := img.(*image.Paletted)
 
+	// Pillow's first frame is the whole logical screen, its palette is the
+	// frame's local colour table when present (else the global one), and the
+	// area the frame does not cover is filled with the transparency index, or
+	// index 0 without one (GifImagePlugin.load_prepare). Go returns only the
+	// frame rectangle and zeroes the transparent palette entry, so rebuild that
+	// canvas from the raw bytes.
+	if frame, ok := gifFirstFrame(b); ok && isPaletted {
+		return gifCanvas(p, frame, cfg.Width, cfg.Height), nil
+	}
+
 	// Determine if the image has transparency and which palette index is transparent.
 	// Go's image/gif decoder zeroes the RGB of the transparent palette entry (sets it to
 	// {0,0,0,0}). PIL/Pillow preserves the original palette RGB. To match the reference
@@ -169,4 +179,118 @@ func decodeGif(b []byte) (DecodedImage, error) {
 	}
 
 	return DecodedImage{Width: width, Height: height, Data: out, Channels: channels, Format: Gif}, nil
+}
+
+// gifFrameInfo is what Pillow uses to build the first frame: its palette
+// (local colour table, else global) and its transparency index (-1 if none).
+type gifFrameInfo struct {
+	palette     [][3]byte
+	transparent int
+}
+
+// gifColorTable reads n RGB entries at off, or nil if the data is short.
+func gifColorTable(b []byte, off, n int) [][3]byte {
+	if off+n*3 > len(b) {
+		return nil
+	}
+	t := make([][3]byte, n)
+	for i := range t {
+		t[i] = [3]byte{b[off+3*i], b[off+3*i+1], b[off+3*i+2]}
+	}
+	return t
+}
+
+// gifFirstFrame walks the blocks up to the first image descriptor. The
+// transparency index comes from the last Graphic Control Extension before it.
+func gifFirstFrame(b []byte) (gifFrameInfo, bool) {
+	if len(b) < 13 {
+		return gifFrameInfo{}, false
+	}
+	var global [][3]byte
+	pos := 13
+	if b[10]&0x80 != 0 {
+		n := 1 << (int(b[10]&0x7) + 1)
+		if global = gifColorTable(b, pos, n); global == nil {
+			return gifFrameInfo{}, false
+		}
+		pos += n * 3
+	}
+	transparent := -1
+	for pos < len(b) {
+		switch b[pos] {
+		case 0x21:
+			if pos+1 >= len(b) {
+				return gifFrameInfo{}, false
+			}
+			isGCE := b[pos+1] == 0xF9
+			pos += 2
+			for pos < len(b) {
+				sz := int(b[pos])
+				pos++
+				if sz == 0 {
+					break
+				}
+				if isGCE && sz >= 4 && pos+3 < len(b) {
+					if b[pos]&0x01 != 0 { // sticky, like Pillow
+						transparent = int(b[pos+3])
+					}
+					isGCE = false
+				}
+				pos += sz
+			}
+		case 0x2C:
+			if pos+10 > len(b) {
+				return gifFrameInfo{}, false
+			}
+			palette := global
+			if packed := b[pos+9]; packed&0x80 != 0 {
+				if palette = gifColorTable(b, pos+10, 1<<(int(packed&0x7)+1)); palette == nil {
+					return gifFrameInfo{}, false
+				}
+			}
+			if palette == nil {
+				return gifFrameInfo{}, false
+			}
+			return gifFrameInfo{palette: palette, transparent: transparent}, true
+		default:
+			return gifFrameInfo{}, false
+		}
+	}
+	return gifFrameInfo{}, false
+}
+
+// gifCanvas renders the first frame onto the logical screen the way Pillow
+// does: frame pixels inside the frame rectangle, the fill index elsewhere.
+// Palette RGB is kept for transparent pixels; alpha is 0 for the
+// transparency index and the output is RGBA only when one is set.
+func gifCanvas(p *image.Paletted, frame gifFrameInfo, width, height int) DecodedImage {
+	fill := 0
+	channels := RGB
+	if frame.transparent >= 0 {
+		fill = frame.transparent
+		channels = RGBA
+	}
+	bpp := int(channels)
+	out := make([]byte, width*height*bpp)
+	frameRect := p.Bounds()
+	i := 0
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			idx := fill
+			if (image.Point{X: x, Y: y}).In(frameRect) {
+				idx = int(p.Pix[p.PixOffset(x, y)])
+			}
+			if idx < len(frame.palette) {
+				out[i], out[i+1], out[i+2] = frame.palette[idx][0], frame.palette[idx][1], frame.palette[idx][2]
+			}
+			if bpp == 4 {
+				out[i+3] = 255
+				if idx == frame.transparent {
+					out[i+3] = 0
+				}
+			}
+			i += bpp
+		}
+	}
+	return DecodedImage{Width: width, Height: height, Data: out, Channels: channels, Format: Gif}
 }

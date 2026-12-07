@@ -1,0 +1,1687 @@
+{
+  "schema_version": 1,
+  "reference": {
+    "pillow": "13.0.0",
+    "imagehash": "4.3.2",
+    "rosetta-squint": "1.1.3",
+    "rosetta-squint-hash": "1.1.0"
+  },
+  "algorithms": {
+    "phash": 8,
+    "dhash": 8,
+    "average_hash": 8,
+    "colorhash": 4
+  },
+  "vectors": [
+    {
+      "path": "squint/spec/fixtures/bmp-1.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6f4c49634e",
+        "dhash": "f7eeec9b254f9f6f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "7c000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/bmp-24.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/bmp-32.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/bmp-8pal.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/bmp-l.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-anim-trns.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-anim.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-local-palette-trns.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-offset-frame-multi-gce.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c9c96cc9",
+        "dhash": "2cd2d2d2d20cd000",
+        "average_hash": "0000787878000000",
+        "colorhash": "e0000000e07000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-offset-frame-trns.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c9c96cc9",
+        "dhash": "2cd2d2d2d20cd000",
+        "average_hash": "0000787878000000",
+        "colorhash": "e0000000e07000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-offset-frame.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c1c97cc9",
+        "dhash": "0cc0d2d2d20c8000",
+        "average_hash": "0000787878000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-opaque.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/gif-trns.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/jpeg-cmyk.jpg",
+      "native": "exact_or_error",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/jpeg-gray.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/jpeg-rgb.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "01100000222113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-gray1-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a16f030251ff2377",
+        "dhash": "c9b5454a9291649a",
+        "average_hash": "2c53b5a64a59b649",
+        "colorhash": "c7000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-gray16-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "83030307070f7fff",
+        "dhash": "8000000000000000",
+        "average_hash": "7fffffffffffffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-gray16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "83030307070f7fff",
+        "dhash": "8000000000000000",
+        "average_hash": "7fffffffffffffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-gray2-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a0bf207f51ff0055",
+        "dhash": "aab5552aa8556aad",
+        "average_hash": "aa55a9aa54adaa55",
+        "colorhash": "6f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-gray4-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "994316bcf3252d71",
+        "dhash": "fcf9c3d9bb37fcf9",
+        "average_hash": "0e3c68eddf9b1e3c",
+        "colorhash": "1e000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-l-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-l.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-la.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b254e963dc51a74c",
+        "dhash": "6beeec98254f9f2f",
+        "average_hash": "0000000817efffff",
+        "colorhash": "6f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-la16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a254ed63dc51a74c",
+        "dhash": "6beeec98254f9f2f",
+        "average_hash": "0000000817efffff",
+        "colorhash": "6f000000000000"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p-no-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p-trns-full.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p-trns-multi.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p-trns-single.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p1-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "cdd13695b3a69831",
+        "dhash": "00109260d2f26418",
+        "average_hash": "fef8f8f078381000",
+        "colorhash": "00000000600d00"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-p4-trns-single.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-rgb-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-rgb16-trns.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-rgb16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-rgba.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b25ce163dc51a74c",
+        "dhash": "abeeec98254f9f2f",
+        "average_hash": "0000000817efffff",
+        "colorhash": "60100000213103"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/png-rgba16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a254ed63dc51a74c",
+        "dhash": "abeeec98254f9f2f",
+        "average_hash": "0000000817efffff",
+        "colorhash": "60100000213103"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/tiff-p.tif",
+      "native": "exact_or_error",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/tiff-rgb.tif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "squint/spec/fixtures/webp-rgba-lossless.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "b25ce163dc51a74c",
+        "dhash": "abeeec98254f9f2f",
+        "average_hash": "0000000817efffff",
+        "colorhash": "60100000213103"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/all-black-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "0000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/all-black-32.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "0000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/all-white-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/all-white-32.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/art-saturated-512.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8080000000808000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000ffffffff0000",
+        "colorhash": "00000000c02220"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/checker-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "a552a5000052a552",
+        "average_hash": "5dba5dffffba5dba",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/checker-32.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8005000500500050",
+        "dhash": "6666999966669918",
+        "average_hash": "3333cccc3333cccc",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/edge-1x1-rgb.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/edge-1x1-rgba.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/edge-gray-alpha-zero.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "0000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/edge-large-rgba.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa55b2658c59a35e",
+        "dhash": "7efcf9f7efdfbfff",
+        "average_hash": "00000013070f0f1f",
+        "colorhash": "e1011077000001"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/edge-odd-width.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8b7ac81fcae0256d",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "11112011002112"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/gradient-diag-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa2afe2afe28fa00",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0001030f1f1f3f7f",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/gradient-h-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa00000000000000",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0f0f0f0f0f0f0f0f",
+        "colorhash": "2e000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/gradient-v-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000800080008000",
+        "dhash": "0000000000000000",
+        "average_hash": "00000000ffffffff",
+        "colorhash": "2e000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/imagehash.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ba8c84536bd3c366",
+        "dhash": "0026273b2b19550e",
+        "average_hash": "ffd7918181c9ffff",
+        "colorhash": "0e000f00000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/line-art-icon-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "e896976386387966",
+        "dhash": "002a330f0f332a00",
+        "average_hash": "ffffc1c3c3c1dbff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/lum-boundary-32.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/mid-gray-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pal4-trns-partial.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/peppers.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "92a71cdc79d980e3",
+        "dhash": "3a7ece1c9df4fcb9",
+        "average_hash": "9f172786e71f1e00",
+        "colorhash": "01000000e00002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/photo-1024.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ec9533242312bf73",
+        "dhash": "0f0f0f0f0f0f0f0f",
+        "average_hash": "c3e7e7c3c3c181c3",
+        "colorhash": "11000010122022"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basi0g08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "af822b802a55af5f",
+        "dhash": "ffff0000ffff0000",
+        "average_hash": "00ffff0000ffff00",
+        "colorhash": "2f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basi2c08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "d5827fa872f700d4",
+        "dhash": "0000000000000000",
+        "average_hash": "ffffff00ffffe000",
+        "colorhash": "07202020202020"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basi3p08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "c23f3d40433f3d4c",
+        "dhash": "c1c9c9c9c9c9c9c9",
+        "average_hash": "0000207c7cfdffff",
+        "colorhash": "22100000613010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basi6a08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa8257575da855a6",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "031f1f0f0f0f0f00",
+        "colorhash": "30000000666200"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn0g01.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "f7c917b044bc09b6",
+        "dhash": "545831200c8c2c4c",
+        "average_hash": "fefc98f0e0c68600",
+        "colorhash": "c7000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn0g08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "af822b802a55af5f",
+        "dhash": "ffff0000ffff0000",
+        "average_hash": "00ffff0000ffff00",
+        "colorhash": "2f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn0g16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "83030303070fffff",
+        "dhash": "8000000000000000",
+        "average_hash": "7fffffffffffffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn2c08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "d5827fa872f700d4",
+        "dhash": "0000000000000000",
+        "average_hash": "ffffff00ffffe000",
+        "colorhash": "07202020202020"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn2c16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ffc094d2a6cce08d",
+        "dhash": "0000000000000000",
+        "average_hash": "fffffef8e0800000",
+        "colorhash": "00000000761111"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn3p01.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8055005500550055",
+        "dhash": "5aa55aa55aa55aa5",
+        "average_hash": "aa55aa55aa55aa55",
+        "colorhash": "000000000c0c00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn3p04.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "c495244f1af71c55",
+        "dhash": "e3c78c183061c387",
+        "average_hash": "3f7ffefcf8f0e0c0",
+        "colorhash": "00000000137220"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn3p08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "c23f3d40433f3d4c",
+        "dhash": "c1c9c9c9c9c9c9c9",
+        "average_hash": "0000207c7cfdffff",
+        "colorhash": "22100000613010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn4a08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aaaae7a8878abaa2",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "3f3f1f0f07030000",
+        "colorhash": "6d000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn4a16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "88002a00a2002800",
+        "dhash": "f0f0b2d4d4b2f0f0",
+        "average_hash": "0018187e7e181800",
+        "colorhash": "d6000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn6a08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa8257575da855a6",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "031f1f0f0f0f0f00",
+        "colorhash": "30000000666200"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-basn6a16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "c4c53b312ecc3b33",
+        "dhash": "82c0e0f0e4c08080",
+        "average_hash": "007e7e7c7c600000",
+        "colorhash": "d0000000772000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-cdsn2c08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "d0844b9e2f6b2d33",
+        "dhash": "f1cc9c8c8c9cccf1",
+        "average_hash": "107e6ec6c67e7e00",
+        "colorhash": "00000000d32010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-s01n3p01.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-tbbn3p08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ef1a94a5cbc28b92",
+        "dhash": "0c0f21533337864d",
+        "average_hash": "ffc381818181e3ff",
+        "colorhash": "1f002000606010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/pngsuite-tp0n2c08.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ec339624cbc2d89e",
+        "dhash": "c40621533337c421",
+        "average_hash": "ffc3f1f991d1f3ff",
+        "colorhash": "1f002010306010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/salt-pepper-256.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "d6de13cb2b8740e8",
+        "dhash": "8828a4542360c889",
+        "average_hash": "eeded6b6c1787e45",
+        "colorhash": "01101110111111"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/sat-boundary-170.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/sat-boundary-85.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00f00000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/scan-doc-1024.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa2a802a802a802a",
+        "dhash": "4541454141454541",
+        "average_hash": "ff818181818181ff",
+        "colorhash": "2f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/screenshot-1200.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "ff5f655d2098a019",
+        "dhash": "414545414141450f",
+        "average_hash": "0000ffffffffffe7",
+        "colorhash": "0f000000002f00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-gray1.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a16f030251ff2377",
+        "dhash": "c9b5454a9291649a",
+        "average_hash": "2c53b5a64a59b649",
+        "colorhash": "c7000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-gray16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "83030307070f7fff",
+        "dhash": "8000000000000000",
+        "average_hash": "7fffffffffffffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-gray2.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "a0bf207f51ff0055",
+        "dhash": "aab5552aa8556aad",
+        "average_hash": "aa55a9aa54adaa55",
+        "colorhash": "6f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-gray8.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-rgb16.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/png/valid/trns-key-rgb8.png",
+      "native": "exact",
+      "hashes": {
+        "phash": "b216ad6b4c79634c",
+        "dhash": "f7eeec9b254f9f2f",
+        "average_hash": "0107070f1727ffff",
+        "colorhash": "00000000213113"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/16x16-rgb-opaque.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa06ea26af5aee0a",
+        "dhash": "e6ccb973e6ccb973",
+        "average_hash": "3366cc993366cc99",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/16x16-transparent.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa06ea26af5aee0a",
+        "dhash": "e6ccb973e6ccb973",
+        "average_hash": "3366cc993366cc99",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/1x1-rgb.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/32x32-rgb-opaque.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "aa54ab54ab54ab56",
+        "average_hash": "952a55aa55aa55aa",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/8x8-pal16.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "ab13bc25ad28eb98",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0103070f1f3f7fff",
+        "colorhash": "20000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/8x8-pal2.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "a55aa55aa55aa55a",
+        "average_hash": "55aa55aa55aa55aa",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/8x8-pal256.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "a1628c3fce1919f6",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "70000000c00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/8x8-rgb-opaque.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa103f652d79833e",
+        "dhash": "fffcf9f3e7cf9f3f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/8x8-transparent.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa103f652d79833e",
+        "dhash": "fffcf9f3e7cf9f3f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/checkerboard-8.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "a55aa55aa55aa55a",
+        "average_hash": "55aa55aa55aa55aa",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/gradient-16.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "a015b5650f790b7e",
+        "dhash": "fefcf9f3e7cf1f7f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/local-palette-transparent.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "b22ee96a4c7962cc",
+        "dhash": "636ecc9aa5cd9b2f",
+        "average_hash": "0107060f1767efff",
+        "colorhash": "00110000103213"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/multi-frame.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "a015b5650f790b7e",
+        "dhash": "fefcf9f3e7cf1f7f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/offset-frame-opaque.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c1c97cc9",
+        "dhash": "0cc0d2d2d20c8000",
+        "average_hash": "0000787878000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/offset-frame-transparent.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "c9c93636c9c96cc9",
+        "dhash": "2cd2d2d2d20cd000",
+        "average_hash": "0000787878000000",
+        "colorhash": "e0000000e07000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/rect-24x16.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000800080008000",
+        "dhash": "0000000000000000",
+        "average_hash": "00000000ffffffff",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/solid-red-16.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "00000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/gif/valid/text-mock-32.gif",
+      "native": "exact",
+      "hashes": {
+        "phash": "8c3585376ee22d5a",
+        "dhash": "fef8e1873ffef8e1",
+        "average_hash": "0f3ef8e0830f3cf8",
+        "colorhash": "30000000300000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/bitfields16-555.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa6acb1bf207d425",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f7f",
+        "colorhash": "06300300600600"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/bitfields16-565.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "8a7a757b70278c25",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300600600"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/bitfields32-abgr.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa77d07ee952c061",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000103070f1f3f3f",
+        "colorhash": "66600300600300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/bitfields32-rgba.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa77d07ee952c061",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000103070f1f3f3f",
+        "colorhash": "66600300600300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal1-odd-width.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "80aa00aa00aa00aa",
+        "dhash": "6996699669966996",
+        "average_hash": "9966996699669966",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal1.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "8055005500550055",
+        "dhash": "4291421010914291",
+        "average_hash": "a245a2000045a245",
+        "colorhash": "cc000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal4-odd-width.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a13ee34f13468cba",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000103071f3f7fff",
+        "colorhash": "60000000000f00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal4.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a815bd65ad78037a",
+        "dhash": "fefcf9f3e78f1f7f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "70000000000f00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal8-small-palette.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a015b5650f790b7e",
+        "dhash": "fefcf9f3e7cf1f7f",
+        "average_hash": "0f1e3c78f0e1c387",
+        "colorhash": "60000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/pal8.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa4cdf4a1e35a239",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0f0f0f0f0f0f0f0f",
+        "colorhash": "30000000600000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/real-bmpsuite-g-pal8gs.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a0cfc6864b693cec",
+        "dhash": "e5e4a5a7ad848d9d",
+        "average_hash": "f777574146464644",
+        "colorhash": "2f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/real-bmpsuite-g-rgb24.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a0ccd6866b692dec",
+        "dhash": "a5a4a5a7ada4ad9d",
+        "average_hash": "7777574147464644",
+        "colorhash": "27202020302020"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/real-bmpsuite-g-rletopdown.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a0ce96c66b692dcc",
+        "dhash": "a5a4a5a7ada4ad9d",
+        "average_hash": "7777574147464644",
+        "colorhash": "26101210102010"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-16x1.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a200000000000000",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0f0f0f0f0f0f0f0f",
+        "colorhash": "30000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-1x1.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "0000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-1x16.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000800000008000",
+        "dhash": "0000000000000000",
+        "average_hash": "00000000ffffffff",
+        "colorhash": "3000000000f000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-bottom-up.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-large.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa4ed332854b6e55",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "07300300600300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-odd-width.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "ad7a552af4a8552a",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "16200200700600"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgb24-top-down.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgba32-bgra.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rgba32-no-alpha.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rle4-absolute.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aace31c6ce3b19c4",
+        "dhash": "a7a79f9fa7a79fdf",
+        "average_hash": "f7670707f7f70707",
+        "colorhash": "20000000000f00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rle4.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aaff2a80ff552a80",
+        "dhash": "9181819181918181",
+        "average_hash": "ffff0000ffff0000",
+        "colorhash": "70000000000f00"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rle8-absolute.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "bbe6ccc4c8e484e6",
+        "dhash": "1f5f5f5f5f5f5f5f",
+        "average_hash": "0f0f0f0f0f0f0f0f",
+        "colorhash": "30000000300000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rle8-with-delta.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "f08f708f708f7087",
+        "dhash": "0000000000106498",
+        "average_hash": "00ffffffffffffc0",
+        "colorhash": "c0000000f00000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/rle8.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "8000000080008000",
+        "dhash": "0000000000000000",
+        "average_hash": "00000000ffffffff",
+        "colorhash": "60000000600000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/v4-header.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/v5-header.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a83bbd33591c7710",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "0303070f0f1f3f3f",
+        "colorhash": "06300300300300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/bmp/valid/v5-with-bitfields.bmp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa77d07ee952c061",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000103070f1f3f3f",
+        "colorhash": "66600300600300"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/16x16-grayscale.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "a00f7d52354daf62",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "0f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/16x16-progressive.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa1cf942d62cf61c",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/16x16-quality-50.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa7ff878f062502a",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00660000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/16x16-quality-95.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "a228d74dc17d572c",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/32x32-quality-95.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "883f0d2fc7728566",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/64x64-quality-50.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "8259bf62af78ae20",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-420.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "ab7efe3e0c2b8480",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-422.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "893edc2e5c3bd488",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10660000003002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-444.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "ab75be342e758c80",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10760000003003"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-grayscale.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "a979f77d5c00c2c8",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "1f000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-quality-10.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "a978f878f0f0f0e0",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000003070f3fffff",
+        "colorhash": "10730000030002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-quality-50.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "ad56bc50bc50b8f2",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10720000012002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/8x8-quality-95.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "ab77ab2a4155be40",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/irregular-7x11.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "8738f878fc5a7830",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10660000102002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/jpeg/valid/larger-photo-128.jpg",
+      "native": "exact",
+      "hashes": {
+        "phash": "96a71cdc78d980e3",
+        "dhash": "3a7ece1c9df4fcb9",
+        "average_hash": "9f172786e71f1e00",
+        "colorhash": "00000000f00002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/16x16-lossless.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a045d07adf52be15",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/16x16-lossy-q50.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "8a5a7c2d7c49c527",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/16x16-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a03b4726ba7f4c0e",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00660000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/16x16-rgba-lossless.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa579055b3549557",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001070f1f7fff",
+        "colorhash": "61222002003002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/16x16-rgba-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa57d955e454ea41",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001070f1f7fff",
+        "colorhash": "62222002003002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/1x1-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "0000000000000000",
+        "dhash": "0000000000000000",
+        "average_hash": "0000000000000000",
+        "colorhash": "f0000000000000"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/32x32-lossless.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa169c36c77a854d",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/32x32-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a825f30ccb0d7753",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/64x64-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a81f476237739153",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00770000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/8x8-lossy-q90.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a34db97a641d31c6",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "10660000003002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/larger-128x96-lossy.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "a21fd971c07d0d0f",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00760000002002"
+      }
+    },
+    {
+      "path": "decode/spec/fixtures/webp/valid/rect-24x16-lossless.webp",
+      "native": "exact",
+      "hashes": {
+        "phash": "aa7d9d74424f1532",
+        "dhash": "ffffffffffffffff",
+        "average_hash": "000001071f7fffff",
+        "colorhash": "00660000012002"
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { open, lstat } from "node:fs/promises";
 import { decode, type DecodedImage } from "rosetta-squint-decode";
 import * as rih from "rosetta-squint-hash";
+import { canonicalDecoded } from "./transparency.js";
 
 // Re-export key types and utilities from the underlying packages for ergonomics.
 export type { Hash } from "rosetta-squint-hash";
@@ -25,10 +26,16 @@ function decodedToRgbImage(d: DecodedImage): rih.RgbImage {
     };
 }
 
-/** Decode raw bytes (any supported format) into the rgb image shape used by the hash lib. */
+/**
+ * Decode raw bytes (any supported format) into the rgb image shape used by the hash lib.
+ *
+ * A transparency key (PNG tRNS on a non-alpha colour type, GIF transparency
+ * index) is dropped rather than returned as alpha, matching Pillow's
+ * Image.open() and the Python reference hashes (squint/SPEC.md §2).
+ */
 export async function decodeBytes(bytes: Uint8Array): Promise<rih.RgbImage> {
     const decoded = await decode(bytes);
-    return decodedToRgbImage(decoded);
+    return decodedToRgbImage(canonicalDecoded(bytes, decoded));
 }
 
 /** Read a file from disk and decode.

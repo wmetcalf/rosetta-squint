@@ -15,7 +15,7 @@ use std::io::Read;
 use std::path::Path;
 
 use image::{DynamicImage, ImageBuffer, Rgb, Rgba};
-use rosetta_squint_decode::{decode as rid_decode, Channels, DecodeError, DecodedImage};
+use rosetta_squint_decode::{decode as rid_decode, Channels, DecodeError, DecodedImage, Format};
 use rosetta_squint_hash::ImageHashError;
 
 pub use rosetta_squint_hash::{
@@ -71,11 +71,63 @@ fn decoded_to_dynamic(d: DecodedImage) -> Result<DynamicImage, RosettaError> {
     }
 }
 
+// ── Transparency-key alpha (squint/SPEC.md §2) ──────────────────────────────
+
+/// True when a decoded RGBA image's alpha comes from a transparency *key*
+/// (PNG `tRNS` on colour types 0/2/3, GIF Graphic Control Extension index)
+/// rather than from an alpha channel.
+///
+/// Pillow opens those inputs as `1`/`L`/`I;16`/`RGB`/`P` with
+/// `info["transparency"]`, and the reference hash converts them to RGB without
+/// compositing, so their transparent pixels hash as the stored colour. The
+/// decoder still reports them as RGBA (decode SPEC §11/§12); the alpha must be
+/// discarded here, not composited onto black by the hash.
+fn alpha_is_transparency_key(bytes: &[u8], d: &DecodedImage) -> bool {
+    if d.channels != Channels::Rgba {
+        return false;
+    }
+    match d.format {
+        Format::Gif => true,
+        // IHDR is always the first chunk: 8-byte signature, length (4),
+        // type (4) = "IHDR", width (4), height (4), bit depth (1), colour type (1).
+        Format::Png => {
+            bytes.get(12..16) == Some(b"IHDR".as_slice())
+                && matches!(bytes.get(25), Some(0 | 2 | 3))
+        }
+        _ => false,
+    }
+}
+
+fn drop_alpha(d: DecodedImage) -> DecodedImage {
+    let data = d
+        .data
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|p| [p[0], p[1], p[2]])
+        .collect();
+    DecodedImage {
+        data,
+        channels: Channels::Rgb,
+        ..d
+    }
+}
+
 // ── Public decode helpers ────────────────────────────────────────────────────
 
 /// Decode raw image bytes via rosetta-squint-decode and return a `DynamicImage`.
+///
+/// This is the image every port hashes for these bytes. A transparency key
+/// (PNG `tRNS` on a non-alpha colour type, GIF transparency index) is dropped
+/// rather than returned as an alpha channel, matching Pillow's `Image.open()`
+/// and the Python reference hashes (squint/SPEC.md §2).
 pub fn decode_to_image(bytes: &[u8]) -> Result<DynamicImage, RosettaError> {
     let decoded = rid_decode(bytes)?;
+    let decoded = if alpha_is_transparency_key(bytes, &decoded) {
+        drop_alpha(decoded)
+    } else {
+        decoded
+    };
     decoded_to_dynamic(decoded)
 }
 

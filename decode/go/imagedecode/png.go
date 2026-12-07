@@ -37,18 +37,31 @@ func decodePng(b []byte) (DecodedImage, error) {
 	// Only NRGBA / NRGBA64 (and Palette images whose pixels expand to NRGBA) have alpha.
 	// We detect this from the color model, with a per-pixel fallback for Palette images.
 	hasAlpha := false
+	// Colour types 0 (grayscale) and 2 (truecolour) carry transparency only as
+	// a tRNS colour key. Pillow opens them as 1/L/I;16/RGB with
+	// info["transparency"] and the golden generator converts them to RGB, so
+	// the key never becomes alpha (SPEC §11). Go's decoder returns NRGBA /
+	// NRGBA64 for them; keep the stored samples and drop that alpha.
+	colourType := byte(255)
+	if len(b) > 25 && string(b[12:16]) == "IHDR" {
+		colourType = b[25]
+	}
+	colourKey := colourType == 0 || colourType == 2
 	cm := img.ColorModel()
-	switch cm {
-	case color.NRGBAModel, color.NRGBA64Model:
+	switch {
+	case colourKey:
+	case cm == color.NRGBAModel || cm == color.NRGBA64Model:
 		hasAlpha = true
 	default:
-		// For paletted images check the type of an actual pixel.
-		// When tRNS is present, individual pixels are color.NRGBA; otherwise color.RGBA.
-		if _, isPaletted := img.(*image.Paletted); isPaletted {
-			// Sample the first pixel (image is always at least 1×1 for valid PNGs).
-			pv := img.At(bnds.Min.X, bnds.Min.Y)
-			if _, ok := pv.(color.NRGBA); ok {
-				hasAlpha = true
+		// Paletted: Go turns the palette entries a tRNS chunk covers into
+		// color.NRGBA and leaves the rest color.RGBA. Pillow outputs RGBA for
+		// any tRNS, so check the whole palette, not only the first pixel's entry.
+		if p, isPaletted := img.(*image.Paletted); isPaletted {
+			for _, c := range p.Palette {
+				if _, ok := c.(color.NRGBA); ok {
+					hasAlpha = true
+					break
+				}
 			}
 		}
 	}
@@ -77,6 +90,14 @@ func decodePng(b []byte) (DecodedImage, error) {
 				r, g, bl, a = v.R, v.G, v.B, v.A
 			case color.NRGBA64:
 				r, g, bl, a = byte(v.R>>8), byte(v.G>>8), byte(v.B>>8), byte(v.A>>8)
+				if colourType == 0 {
+					// 16-bit gray with a tRNS key: the same I->L clip as Gray16.
+					gray := v.R
+					if gray > 255 {
+						gray = 255
+					}
+					r, g, bl = byte(gray), byte(gray), byte(gray)
+				}
 			case color.Gray16:
 				// Replicate PIL's I->L clip: min(Y, 255), then expand to RGB.
 				gray := v.Y

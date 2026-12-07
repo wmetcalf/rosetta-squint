@@ -89,13 +89,17 @@ internal enum GIFDecoder {
         let hasAlpha = transparentIndex != nil
         let bpp = hasAlpha ? 4 : 3
 
-        // Canvas filled with background color (palette[bgIndex]) or transparent
         var data = [UInt8](repeating: 0, count: canvasWidth * canvasHeight * bpp)
 
-        // Fill canvas background
+        // Fill the canvas the way Pillow builds the first frame
+        // (GifImagePlugin.load_prepare): with the transparency index (alpha 0)
+        // when there is one, else with index 0. The LSD background index
+        // (bgIndex) is not used.
+        _ = bgIndex
+        let fillIndex = transparentIndex ?? 0
         let bgRGB: (UInt8, UInt8, UInt8)
-        if bgIndex < palette.count {
-            let entry = palette[bgIndex]
+        if fillIndex < palette.count {
+            let entry = palette[fillIndex]
             bgRGB = (entry[0], entry[1], entry[2])
         } else {
             bgRGB = (0, 0, 0)
@@ -107,12 +111,11 @@ internal enum GIFDecoder {
                 data[i * 3 + 2] = bgRGB.2
             }
         } else {
-            // For RGBA canvas, background pixels are fully opaque bg color
             for i in 0..<(canvasWidth * canvasHeight) {
                 data[i * 4]     = bgRGB.0
                 data[i * 4 + 1] = bgRGB.1
                 data[i * 4 + 2] = bgRGB.2
-                data[i * 4 + 3] = 255
+                data[i * 4 + 3] = 0
             }
         }
 
@@ -336,11 +339,11 @@ private struct GIFParser {
             pos -= 1
             try skipSubBlocks()
         }
+        // Pillow sets info["transparency"] from every GCE with the flag set and
+        // never clears it, so a later GCE without the flag keeps the index.
         let transparentFlag = packed & 0x01
         if transparentFlag != 0 {
             transparentIndex = Int(tidx)
-        } else {
-            transparentIndex = nil
         }
     }
 
