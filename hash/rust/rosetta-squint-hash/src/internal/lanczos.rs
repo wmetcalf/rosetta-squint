@@ -16,26 +16,56 @@ const SUPPORT: f64 = 3.0;
 
 /// Resize src[H][W] uint8 to a new [dst_h][dst_w] uint8 buffer via Lanczos3.
 pub fn resize(src: &[Vec<u8>], dst_w: usize, dst_h: usize) -> Vec<Vec<u8>> {
-    let src_h = src.len();
-    let src_w = src[0].len();
+    let mut resizer = RowResizer::new(src[0].len(), dst_w);
+    for row in src {
+        resizer.push_row(row);
+    }
+    resizer.finish(dst_h)
+}
 
-    let (offs_h, lens_h, weights_h) = precompute_coeffs(src_w, dst_w);
-    let mut mid: Vec<Vec<u8>> = Vec::with_capacity(src_h);
-    for y in 0..src_h {
-        let row = &src[y];
-        let mut out = vec![0u8; dst_w];
-        for xd in 0..dst_w {
+/// The same resize as [`resize`], fed one source row at a time.
+///
+/// The horizontal pass only ever needs one source row, so a caller that can
+/// produce rows on demand does not have to hold the whole source image: the
+/// state kept here is `rows pushed x dst_w` bytes. Output is bit-identical to
+/// [`resize`], which is implemented on top of this type.
+pub struct RowResizer {
+    dst_w: usize,
+    offs: Vec<usize>,
+    lens: Vec<usize>,
+    weights: Vec<Vec<i32>>,
+    mid: Vec<Vec<u8>>,
+}
+
+impl RowResizer {
+    pub fn new(src_w: usize, dst_w: usize) -> Self {
+        let (offs, lens, weights) = precompute_coeffs(src_w, dst_w);
+        RowResizer { dst_w, offs, lens, weights, mid: Vec::new() }
+    }
+
+    /// Add the next source row (top to bottom). `row` must be `src_w` long.
+    pub fn push_row(&mut self, row: &[u8]) {
+        let mut out = vec![0u8; self.dst_w];
+        for xd in 0..self.dst_w {
             let mut acc: i64 = 0;
-            let w = &weights_h[xd];
-            let off = offs_h[xd];
-            for i in 0..lens_h[xd] {
+            let w = &self.weights[xd];
+            let off = self.offs[xd];
+            for i in 0..self.lens[xd] {
                 acc += i64::from(w[i]) * i64::from(row[off + i]);
             }
             out[xd] = clip8(acc);
         }
-        mid.push(out);
+        self.mid.push(out);
     }
 
+    /// Run the vertical pass over the rows pushed so far.
+    pub fn finish(self, dst_h: usize) -> Vec<Vec<u8>> {
+        vertical_pass(&self.mid, self.dst_w, dst_h)
+    }
+}
+
+fn vertical_pass(mid: &[Vec<u8>], dst_w: usize, dst_h: usize) -> Vec<Vec<u8>> {
+    let src_h = mid.len();
     let (offs_v, lens_v, weights_v) = precompute_coeffs(src_h, dst_h);
     let mut result: Vec<Vec<u8>> = Vec::with_capacity(dst_h);
     for yd in 0..dst_h {

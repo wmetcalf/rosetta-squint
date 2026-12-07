@@ -6,7 +6,7 @@
 
 use std::sync::OnceLock;
 
-use wasmtime::{Engine, Instance, Linker, Memory, Module, Store, TypedFunc};
+use wasmtime::{Config, Engine, Instance, Linker, Memory, Module, Store, Trap, TypedFunc};
 use wasmtime_wasi::p1::{self, WasiP1Ctx};
 use wasmtime_wasi::WasiCtxBuilder;
 
@@ -28,24 +28,79 @@ pub struct HeicResult {
 #[derive(Debug)]
 pub enum HeicWasmError {
     TooLarge { width: i64, height: i64 },
+    /// The caller-supplied fuel budget ran out before the decode finished.
+    OutOfFuel,
     Corrupt(String),
 }
 
-fn engine_module_linker() -> &'static (Engine, Module, Linker<WasiP1Ctx>) {
-    static EML: OnceLock<(Engine, Module, Linker<WasiP1Ctx>)> = OnceLock::new();
-    EML.get_or_init(|| {
-        let engine = Engine::default();
-        let module = Module::from_binary(&engine, WASM).expect("compile libheif wasm");
+type Eml = (Engine, Module, Linker<WasiP1Ctx>);
+
+/// The module compiled to native code by build.rs, or empty if the build
+/// could not produce one for this target.
+static PRECOMPILED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/libheif_decode.cwasm"));
+
+/// How the HEIC module was loaded in this process. Exposed for tests and
+/// diagnostics through [`heic_module_source`].
+static SOURCE: OnceLock<&'static str> = OnceLock::new();
+
+/// `"precompiled"` or `"jit"` once the HEIC module has been loaded, `None`
+/// before the first HEIC decode.
+pub fn heic_module_source() -> Option<&'static str> {
+    SOURCE.get().copied()
+}
+
+/// One engine and module for the whole process, shared by every thread.
+///
+/// Fuel metering is a compile-time setting of the module, so the module is
+/// always metered and callers that set no budget get `u64::MAX` fuel. That
+/// keeps a single compiled artifact instead of one per mode.
+fn engine_module_linker() -> &'static Eml {
+    static CELL: OnceLock<Eml> = OnceLock::new();
+    CELL.get_or_init(|| {
+        let mut config = Config::new();
+        config.consume_fuel(true);
+        let engine = Engine::new(&config).expect("create wasmtime engine");
+        // SAFETY: PRECOMPILED is the unmodified output of
+        // `Engine::precompile_module`, produced by this crate's build script
+        // from the same WASM bytes and embedded in this binary; it is not
+        // read from disk or any other run-time source. wasmtime rejects it
+        // with an error, not undefined behaviour, if it was built by a
+        // different wasmtime version, for another target, or for CPU
+        // features this machine lacks, and then the module is compiled here.
+        let precompiled = if PRECOMPILED.is_empty() {
+            None
+        } else {
+            unsafe { Module::deserialize(&engine, PRECOMPILED) }.ok()
+        };
+        let module = match precompiled {
+            Some(module) => {
+                let _ = SOURCE.set("precompiled");
+                module
+            }
+            None => {
+                let _ = SOURCE.set("jit");
+                Module::from_binary(&engine, WASM).expect("compile libheif wasm")
+            }
+        };
         let mut linker = Linker::new(&engine);
         p1::add_to_linker_sync(&mut linker, |c| c).expect("add wasi to linker");
         (engine, module, linker)
     })
 }
 
-pub fn decode_heic_wasm(bytes: &[u8], max_pixels: u64) -> Result<HeicResult, HeicWasmError> {
+pub fn decode_heic_wasm(
+    bytes: &[u8],
+    max_pixels: u64,
+    fuel: Option<u64>,
+) -> Result<HeicResult, HeicWasmError> {
+    // The guest is wasm32: lengths cross the boundary as i32.
+    if bytes.len() > i32::MAX as usize {
+        return Err(HeicWasmError::Corrupt("input exceeds 2 GiB".into()));
+    }
     let (engine, module, linker) = engine_module_linker();
     let wasi = WasiCtxBuilder::new().build_p1();
     let mut store = Store::new(engine, wasi);
+    store.set_fuel(fuel.unwrap_or(u64::MAX)).map_err(corrupt)?;
     let instance = linker.instantiate(&mut store, module).map_err(corrupt)?;
     let mem = instance
         .get_memory(&mut store, "memory")
@@ -57,7 +112,7 @@ pub fn decode_heic_wasm(bytes: &[u8], max_pixels: u64) -> Result<HeicResult, Hei
     let mut d = Driver { store, instance, mem };
 
     let data_ptr = d.malloc(bytes.len() as i32)?;
-    d.mem.write(&mut d.store, data_ptr as usize, bytes).map_err(corrupt)?;
+    d.mem.write(&mut d.store, data_ptr as usize, bytes).map_err(|e| HeicWasmError::Corrupt(e.to_string()))?;
     let err_ptr = d.malloc(16)?;
     let ctx = d.call0("heif_context_alloc")?;
     d.call_void("heif_context_set_max_decoding_threads", &[ctx, 0])?;
@@ -98,6 +153,12 @@ pub fn decode_heic_wasm(bytes: &[u8], max_pixels: u64) -> Result<HeicResult, Hei
     let width = d.call1("heif_image_get_width", &[img, CHAN_INTERLEAVED])? as usize;
     let height = d.call1("heif_image_get_height", &[img, CHAN_INTERLEAVED])? as usize;
 
+    // The handle dimensions were checked above, but these come from the
+    // decoded plane. Re-check before sizing a host allocation from them.
+    let pixels = (width as u64).checked_mul(height as u64);
+    if pixels.is_none_or(|p| p > max_pixels) {
+        return Err(HeicWasmError::TooLarge { width: width as i64, height: height as i64 });
+    }
     let row = width * bpp;
     if row > stride {
         return Err(HeicWasmError::Corrupt(format!("invalid stride {stride} < row {row}")));
@@ -108,7 +169,7 @@ pub fn decode_heic_wasm(bytes: &[u8], max_pixels: u64) -> Result<HeicResult, Hei
         let dest = y * row;
         d.mem
             .read(&d.store, start, &mut data[dest..dest + row])
-            .map_err(corrupt)?;
+            .map_err(|e| HeicWasmError::Corrupt(e.to_string()))?;
     }
     Ok(HeicResult { width, height, channels, data })
 }
@@ -156,6 +217,9 @@ impl Driver {
     }
 }
 
-fn corrupt<E: std::fmt::Display>(e: E) -> HeicWasmError {
+fn corrupt(e: wasmtime::Error) -> HeicWasmError {
+    if matches!(e.downcast_ref::<Trap>(), Some(Trap::OutOfFuel)) {
+        return HeicWasmError::OutOfFuel;
+    }
     HeicWasmError::Corrupt(e.to_string())
 }

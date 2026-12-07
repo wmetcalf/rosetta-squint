@@ -1,5 +1,5 @@
 use crate::error::{DecodeError, DecodeErrorKind};
-use crate::limits::check_dimensions;
+use crate::limits::{check_dimensions, DecodeLimits};
 use crate::types::{Channels, DecodedImage, Format};
 use image::ImageReader;
 use std::io::Cursor;
@@ -57,15 +57,16 @@ fn sniff_tiff_dimensions(bytes: &[u8]) -> Option<(usize, usize)> {
     Some((width?, height?))
 }
 
-pub(crate) fn decode_tiff(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+pub(crate) fn decode_tiff(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
     // Sniff dimensions from the first IFD BEFORE invoking the underlying
     // decoder, so the MAX_PIXELS guard fires before the tiff crate allocates
     // the raster. Spec §3.1 requires this ordering.
     if let Some((w, h)) = sniff_tiff_dimensions(bytes) {
-        check_dimensions(w, h, Format::Tiff)?;
+        check_dimensions(w, h, Format::Tiff, limits.max_pixels())?;
     }
 
-    let reader = ImageReader::with_format(Cursor::new(bytes), image::ImageFormat::Tiff);
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), image::ImageFormat::Tiff);
+    reader.limits(limits.image_limits());
     let img = match reader.decode() {
         Ok(i) => i,
         Err(e) => {
@@ -79,8 +80,10 @@ pub(crate) fn decode_tiff(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
 
     // For v1 we always output RGB (3 channels) — grayscale TIFFs expand to RGB.
     let (width, height) = (img.width() as usize, img.height() as usize);
-    check_dimensions(width, height, Format::Tiff)?;
-    let data: Vec<u8> = img.to_rgb8().into_raw();
+    check_dimensions(width, height, Format::Tiff, limits.max_pixels())?;
+    // Hands over the decoder's buffer when it is already RGB8 and drops alpha
+    // in place for RGBA8, where to_rgb8 would hold a second full-size copy.
+    let data: Vec<u8> = crate::types::into_rgb8_raw(img);
 
     Ok(DecodedImage {
         width,

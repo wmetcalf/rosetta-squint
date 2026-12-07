@@ -25,7 +25,8 @@ mod error;
 pub(crate) mod limits;
 mod types;
 
-pub use decode::{decode, detect_format, supported_formats};
+pub use decode::{decode, decode_with_limits, detect_format, supported_formats};
 pub use error::{DecodeError, DecodeErrorKind};
-pub use limits::MAX_PIXELS;
+pub use heicwasm::heic_module_source;
+pub use limits::{DecodeLimits, MAX_PIXELS};
 pub use types::{Channels, DecodedImage, Format};

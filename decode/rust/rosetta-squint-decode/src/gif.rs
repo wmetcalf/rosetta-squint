@@ -1,5 +1,5 @@
 use crate::error::{DecodeError, DecodeErrorKind};
-use crate::limits::check_dimensions;
+use crate::limits::{check_dimensions, DecodeLimits};
 use crate::types::{Channels, DecodedImage, Format};
 
 use image::ImageReader;
@@ -80,7 +80,7 @@ fn gif_has_transparency(bytes: &[u8]) -> bool {
     false
 }
 
-pub(crate) fn decode_gif(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+pub(crate) fn decode_gif(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
     // Sniff the canvas dimensions from the Logical Screen Descriptor (LSD)
     // at offsets 6..10 BEFORE invoking the image crate's decoder, so the
     // MAX_PIXELS guard fires before the underlying decoder allocates the
@@ -88,10 +88,11 @@ pub(crate) fn decode_gif(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
     if bytes.len() >= 10 {
         let gif_width = u16::from_le_bytes([bytes[6], bytes[7]]) as usize;
         let gif_height = u16::from_le_bytes([bytes[8], bytes[9]]) as usize;
-        check_dimensions(gif_width, gif_height, Format::Gif)?;
+        check_dimensions(gif_width, gif_height, Format::Gif, limits.max_pixels())?;
     }
 
-    let reader = ImageReader::with_format(Cursor::new(bytes), image::ImageFormat::Gif);
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), image::ImageFormat::Gif);
+    reader.limits(limits.image_limits());
     let img = match reader.decode() {
         Ok(i) => i,
         Err(e) => {
@@ -108,15 +109,15 @@ pub(crate) fn decode_gif(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
     // canvas, so its output dimensions match the LSD. We've already checked
     // those above; re-checking here is cheap and protects against any
     // future divergence between LSD and decoded dimensions.
-    check_dimensions(width, height, Format::Gif)?;
+    check_dimensions(width, height, Format::Gif, limits.max_pixels())?;
 
     // The image crate always returns RGBA8 for GIF palette images.
     // We replicate PIL's behaviour: use RGBA only if the first frame has a
     // Graphic Control Extension with the transparency flag set.
     let (mut data, channels) = if gif_has_transparency(bytes) {
-        (img.to_rgba8().into_raw(), Channels::Rgba)
+        (img.into_rgba8().into_raw(), Channels::Rgba)
     } else {
-        (img.to_rgb8().into_raw(), Channels::Rgb)
+        (crate::types::into_rgb8_raw(img), Channels::Rgb)
     };
     if let Some(frame) = gif_first_frame(bytes) {
         // Pillow grows the canvas to fit a first frame that extends past the

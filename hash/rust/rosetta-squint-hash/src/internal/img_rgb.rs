@@ -40,6 +40,46 @@ pub fn to_rgb(img: &DynamicImage) -> Vec<Vec<[u8; 3]>> {
     out
 }
 
+/// Call `f` once per row, top to bottom, with that row as packed RGB bytes
+/// (`width * 3` long). Pixel values are identical to [`to_rgb`], but no copy
+/// of the whole image is made for 8-bit RGB and RGBA sources, so the caller's
+/// peak memory does not grow with the image size.
+pub fn for_each_rgb_row<F: FnMut(&[u8])>(img: &DynamicImage, mut f: F) {
+    let (w, h) = img.dimensions();
+    let w = w as usize;
+    if w == 0 || h == 0 {
+        return;
+    }
+    match img {
+        DynamicImage::ImageRgb8(rgb) => {
+            for row in rgb.as_raw().chunks_exact(w * 3) {
+                f(row);
+            }
+        }
+        DynamicImage::ImageRgba8(rgba) => {
+            // Same straight-alpha-on-black composite as `to_rgb`.
+            let mut out = vec![0u8; w * 3];
+            for row in rgba.as_raw().chunks_exact(w * 4) {
+                for (dst, src) in out.chunks_exact_mut(3).zip(row.chunks_exact(4)) {
+                    let a = u32::from(src[3]);
+                    dst[0] = (u32::from(src[0]) * a / 255) as u8;
+                    dst[1] = (u32::from(src[1]) * a / 255) as u8;
+                    dst[2] = (u32::from(src[2]) * a / 255) as u8;
+                }
+                f(&out);
+            }
+        }
+        _ => {
+            // Other pixel layouts go through the image crate's conversion,
+            // which needs one converted copy.
+            let rgb = img.to_rgb8();
+            for row in rgb.as_raw().chunks_exact(w * 3) {
+                f(row);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -74,6 +114,35 @@ mod tests {
         let dyn_img = DynamicImage::ImageRgba8(img);
         let rgb = to_rgb(&dyn_img);
         assert_eq!(rgb[0][0], [100, 150, 200]);
+    }
+
+    fn rows(img: &DynamicImage) -> Vec<Vec<[u8; 3]>> {
+        let mut out = Vec::new();
+        for_each_rgb_row(img, |row| {
+            out.push(row.chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect());
+        });
+        out
+    }
+
+    #[test]
+    fn row_streaming_matches_to_rgb_for_every_layout() {
+        let (w, h) = (7u32, 5u32);
+        let v = |i: u32, k: u32| ((i * 37 + k * 101) % 256) as u8;
+        let rgb = ImageBuffer::from_fn(w, h, |x, y| Rgb([v(x, y), v(y, x + 3), v(x + y, 9)]));
+        let rgba =
+            ImageBuffer::from_fn(w, h, |x, y| Rgba([v(x, y), v(y, x + 3), v(x + y, 9), v(x * y, 5)]));
+        let luma = ImageBuffer::from_fn(w, h, |x, y| image::Luma([v(x, y)]));
+        let rgb16 = ImageBuffer::from_fn(w, h, |x, y| {
+            Rgb([u16::from(v(x, y)) * 257, u16::from(v(y, x)) * 201, 65535u16])
+        });
+        for img in [
+            DynamicImage::ImageRgb8(rgb),
+            DynamicImage::ImageRgba8(rgba),
+            DynamicImage::ImageLuma8(luma),
+            DynamicImage::ImageRgb16(rgb16),
+        ] {
+            assert_eq!(rows(&img), to_rgb(&img));
+        }
     }
 
     #[test]

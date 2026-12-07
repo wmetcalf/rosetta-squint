@@ -25,10 +25,10 @@
 //! → `UnsupportedFeature`.
 
 use crate::error::{DecodeError, DecodeErrorKind};
-use crate::limits::MAX_PIXELS;
+use crate::limits::DecodeLimits;
 use crate::types::{Channels, DecodedImage, Format};
 
-use std::os::raw::{c_int, c_uchar};
+use std::os::raw::{c_int, c_uchar, c_void};
 
 // Force the linker to pull in mozjpeg-sys's bundled libjpeg-turbo even though
 // this module no longer references any of its symbols directly — our C shim
@@ -54,13 +54,32 @@ extern "C" {
         max_pixels: usize,
         out_width: *mut u32,
         out_height: *mut u32,
-        out_buf: *mut *mut c_uchar,
+        alloc: extern "C" fn(*mut c_void, usize) -> *mut c_uchar,
+        alloc_ctx: *mut c_void,
     ) -> c_int;
-
-    fn rid_free_buf(buf: *mut c_uchar);
 }
 
-pub(crate) fn decode_jpeg(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
+/// Allocation callback for the shim: sizes the output `Vec` once the image
+/// dimensions are known, so libjpeg writes scanlines straight into the buffer
+/// that is returned to the caller instead of into a second copy.
+///
+/// Returns null if the memory is not available. It cannot unwind: the only
+/// allocation is the fallible `try_reserve_exact`, and `resize` then stays
+/// within the reserved capacity. Zero-filling means a decode that fails part
+/// way never leaves uninitialised bytes behind the `Vec`'s length.
+extern "C" fn alloc_output(ctx: *mut c_void, size: usize) -> *mut c_uchar {
+    // SAFETY: `ctx` is the `&mut Vec<u8>` passed by `decode_jpeg` below, which
+    // does not touch the Vec again until `rid_decode_jpeg` has returned.
+    let data = unsafe { &mut *(ctx as *mut Vec<u8>) };
+    if data.try_reserve_exact(size).is_err() {
+        return std::ptr::null_mut();
+    }
+    data.resize(size, 0);
+    data.as_mut_ptr()
+}
+
+pub(crate) fn decode_jpeg(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
+    let max_pixels = limits.max_pixels();
     if bytes.is_empty() {
         return Err(DecodeError::new(
             DecodeErrorKind::CorruptInput,
@@ -71,36 +90,37 @@ pub(crate) fn decode_jpeg(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
 
     let mut width: u32 = 0;
     let mut height: u32 = 0;
-    let mut buf: *mut c_uchar = std::ptr::null_mut();
+    let mut data: Vec<u8> = Vec::new();
 
     // SAFETY: rid_decode_jpeg never reads past bytes.as_ptr() + bytes.len()
-    // (libjpeg's mem source is bounded by the len argument), and it writes
-    // to width/height/buf only. On success, *buf is a malloc'd buffer we own
-    // and free via rid_free_buf. On failure, *buf is NULL and we don't deref.
+    // (libjpeg's mem source is bounded by the len argument). It writes to
+    // width and height, and to the buffer `alloc_output` hands it, which is
+    // `data` sized to exactly the bytes libjpeg will write. `data` is not
+    // otherwise touched until the call returns, and is dropped here on error.
     let rc = unsafe {
         rid_decode_jpeg(
             bytes.as_ptr(),
             bytes.len(),
-            MAX_PIXELS,
+            max_pixels,
             &mut width,
             &mut height,
-            &mut buf,
+            alloc_output,
+            &mut data as *mut Vec<u8> as *mut c_void,
         )
     };
 
     if rc != RID_OK {
-        debug_assert!(buf.is_null());
-        return Err(map_shim_error(rc));
+        return Err(map_shim_error(rc, max_pixels));
     }
 
     let width = width as usize;
     let height = height as usize;
-    let size = width * height * 3;
-
-    let mut data = vec![0u8; size];
-    unsafe {
-        std::ptr::copy_nonoverlapping(buf, data.as_mut_ptr(), size);
-        rid_free_buf(buf);
+    if data.len() != width * height * 3 {
+        return Err(DecodeError::new(
+            DecodeErrorKind::CorruptInput,
+            Some(Format::Jpeg),
+            "decoded size does not match the reported dimensions",
+        ));
     }
 
     Ok(DecodedImage {
@@ -112,7 +132,7 @@ pub(crate) fn decode_jpeg(bytes: &[u8]) -> Result<DecodedImage, DecodeError> {
     })
 }
 
-fn map_shim_error(rc: c_int) -> DecodeError {
+fn map_shim_error(rc: c_int, max_pixels: usize) -> DecodeError {
     match rc {
         RID_ERR_CMYK => DecodeError::new(
             DecodeErrorKind::UnsupportedFeature,
@@ -122,7 +142,7 @@ fn map_shim_error(rc: c_int) -> DecodeError {
         RID_ERR_TOO_LARGE => DecodeError::new(
             DecodeErrorKind::ImageTooLarge,
             Some(Format::Jpeg),
-            format!("declared dimensions exceed MAX_PIXELS = {}", MAX_PIXELS),
+            format!("declared dimensions exceed MAX_PIXELS = {}", max_pixels),
         ),
         RID_ERR_UNEXPECTED_COMPONENTS => DecodeError::new(
             DecodeErrorKind::CorruptInput,
