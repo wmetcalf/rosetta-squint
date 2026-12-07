@@ -129,7 +129,8 @@ def _composite_over_black_truncated(image: Image.Image) -> Image.Image:
     # etc. — let PIL handle the convert; alpha (if any embedded in a "P"
     # palette index) is not composited because non-RGBA / non-LA inputs don't
     # carry a separate alpha plane this composite step is responsible for.
-    # Native ports' decoders also expand "P" without alpha here.
+    # Native umbrellas drop the alpha their decoders return for these
+    # transparency keys before hashing (squint/SPEC.md §2).
     return image.convert("RGB")
 
 WHASH_DB4_ROBUST_EPS: float = 1e-12

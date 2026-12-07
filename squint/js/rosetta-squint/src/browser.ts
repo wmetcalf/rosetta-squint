@@ -21,6 +21,7 @@
 
 import { decode, type DecodedImage } from "rosetta-squint-decode";
 import * as rih from "rosetta-squint-hash/browser";
+import { canonicalDecoded } from "./transparency.js";
 
 export type { Hash, RgbImage } from "rosetta-squint-hash/browser";
 export type { Format } from "rosetta-squint-decode";
@@ -40,9 +41,10 @@ function decodedToRgbImage(d: DecodedImage): rih.RgbImage {
   };
 }
 
+/** A transparency key is dropped, not kept as alpha (squint/SPEC.md §2). */
 export async function decodeBytes(bytes: Uint8Array): Promise<rih.RgbImage> {
   const decoded = await decode(bytes);
-  return decodedToRgbImage(decoded);
+  return decodedToRgbImage(canonicalDecoded(bytes, decoded));
 }
 
 // Bytes-based convenience hash functions (no path variants in browser).

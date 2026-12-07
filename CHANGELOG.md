@@ -4,6 +4,56 @@ All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.1.8] — unreleased
+
+Transparency-key hash fix. Affects the native decode and umbrella packages:
+**crates.io** `rosetta-squint-decode` and `rosetta-squint` **1.1.2 → 1.1.3**,
+**npm** `rosetta-squint-decode` **1.1.0 → 1.1.1** and `rosetta-squint`
+**1.1.1 → 1.1.2**, **Maven Central** `rosetta-squint-decode` **1.1.1 → 1.1.2** and
+`rosetta-squint` **1.1.3 → 1.1.4**, and the **Go / Swift tag `v1.1.8`**. PyPI is
+the reference and is not re-cut; `rosetta-squint-hash` is unchanged everywhere.
+
+### Fixed
+
+- **Rust, Go, JS, Java, Swift — palette PNGs with tRNS and transparent GIFs now
+  hash like the Python reference.** Pillow keeps palette transparency as a key on a
+  `P` image and `rosetta_squint_hash` hashes `convert("RGB")`, so a transparent
+  pixel hashes as its palette colour. The native decoders return RGBA for these
+  (decode SPEC §11/§12) and the native hashers composited that alpha onto black,
+  turning every transparent pixel black. The umbrellas now drop the alpha channel
+  for GIF and for PNG colour types 0/2/3 before hashing (new `squint/SPEC.md` §2).
+  **Native hashes of such images change** — to the value the Python package has
+  always produced. Embedders that call `decode_to_image` (Rust) get the same
+  canonical image. Native-port stored hashes for those images should be recomputed.
+- **Rust, Go, JS, Java — PNG colour-key tRNS (colour types 0 and 2) no longer
+  becomes alpha.** Pillow ignores the key (`L` / `I;16` / `RGB` + `info`); the
+  decoders synthesized an alpha channel from it (JS also zeroed the RGB of keyed
+  pixels). They now return the opaque samples. 16-bit grayscale with a key clips
+  to 255 like Pillow's `I;16 → L` (Go previously shifted).
+- **Rust, Go, JS, Java, Swift — GIFs whose first frame is smaller than the logical
+  screen.** Pixels outside the frame take the transparency index (else index 0),
+  as Pillow does, instead of the background-colour index; Go returned only the
+  frame rectangle and ignored a local-only colour table. Decode SPEC §12 now
+  states the rule.
+- **Go — palette PNG alpha detection** scans the palette instead of the first
+  pixel (output channels could differ; hashes were unaffected).
+
+### Tests
+
+- **`squint/spec/goldens.json`: 166 hash vectors** (phash / dhash / average_hash /
+  colorhash) over the new `squint/spec/fixtures` (palette + tRNS single / multi /
+  full alpha and 1/4-bit, colour-key gray 1/2/4/8/16-bit and RGB 8/16-bit, LA,
+  RGBA, 16-bit, GIF transparency / animation / local palette / offset frame,
+  BMP 1/8/24/32-bit and gray, RGB / gray / CMYK JPEG, WebP, TIFF) plus every valid
+  decode fixture for PNG, GIF, BMP, JPEG and WebP. Generated from the Python
+  reference by `squint/spec/regenerate.py` (`--check` for drift) and asserted by
+  every port's suite (Rust also through `decode_to_image`; JS through both
+  entries). CMYK JPEG and palette TIFF are `exact_or_error`: native ports refuse
+  them (squint/SPEC.md §4).
+- **Decode fixtures:** colour-key PNGs (gray 1/2/8/16-bit, RGB 8/16-bit), a
+  partial-alpha palette PNG and three GIFs (offset frame with and without
+  transparency, local-only palette) with regenerated decode goldens.
+
 ## [1.1.7] — 2026-10-29
 
 Maven Central only: **`rosetta-squint-decode` 1.1.0 → 1.1.1** and **`rosetta-squint`

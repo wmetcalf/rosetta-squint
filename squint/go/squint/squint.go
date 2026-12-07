@@ -109,12 +109,59 @@ func DecodeFile(path string) (image.Image, error) {
 	return DecodeBytes(b)
 }
 
+// alphaIsTransparencyKey reports whether a decoded RGBA image's alpha comes
+// from a transparency key (PNG tRNS on colour types 0/2/3, GIF Graphic
+// Control Extension index) rather than from an alpha channel.
+//
+// Pillow opens those inputs as 1/L/I;16/RGB/P with info["transparency"], and
+// the reference hash converts them to RGB without compositing, so their
+// transparent pixels hash as the stored colour. The decoder still reports
+// them as RGBA (decode SPEC §11/§12); the alpha must be discarded here, not
+// composited onto black by the hash (squint/SPEC.md §2).
+func alphaIsTransparencyKey(b []byte, d imagedecode.DecodedImage) bool {
+	if d.Channels != imagedecode.RGBA {
+		return false
+	}
+	switch d.Format {
+	case imagedecode.Gif:
+		return true
+	case imagedecode.Png:
+		// IHDR is always the first chunk: 8-byte signature, length (4),
+		// type (4) = "IHDR", width (4), height (4), bit depth (1), colour type (1).
+		if len(b) <= 25 || string(b[12:16]) != "IHDR" {
+			return false
+		}
+		ct := b[25]
+		return ct == 0 || ct == 2 || ct == 3
+	}
+	return false
+}
+
+// dropAlpha returns d with its alpha channel removed (stored RGB kept).
+func dropAlpha(d imagedecode.DecodedImage) imagedecode.DecodedImage {
+	rgb := make([]byte, 0, d.Width*d.Height*3)
+	for i := 0; i+3 < len(d.Data); i += 4 {
+		rgb = append(rgb, d.Data[i], d.Data[i+1], d.Data[i+2])
+	}
+	d.Data = rgb
+	d.Channels = imagedecode.RGB
+	return d
+}
+
 // DecodeBytes decodes raw image bytes (any supported format) and returns the
 // image as a Go image.Image. Format is auto-detected.
+//
+// This is the image every port hashes for these bytes. A transparency key
+// (PNG tRNS on a non-alpha colour type, GIF transparency index) is dropped
+// rather than returned as alpha, matching Pillow's Image.open() and the
+// Python reference hashes (squint/SPEC.md §2).
 func DecodeBytes(b []byte) (image.Image, error) {
 	d, err := imagedecode.Decode(b)
 	if err != nil {
 		return nil, err
+	}
+	if alphaIsTransparencyKey(b, d) {
+		d = dropAlpha(d)
 	}
 	return decodedToImage(d), nil
 }

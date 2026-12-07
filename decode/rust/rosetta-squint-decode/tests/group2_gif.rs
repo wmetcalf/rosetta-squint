@@ -6,7 +6,7 @@ mod testkit;
 #[test]
 fn byte_exact_all_gif() {
     let fixtures = testkit::list_valid_fixtures("gif");
-    assert_eq!(15, fixtures.len(), "expected 15 GIF fixtures, got {}", fixtures.len());
+    assert_eq!(18, fixtures.len(), "expected 18 GIF fixtures, got {}", fixtures.len());
 
     let mut failures: Vec<String> = Vec::new();
     for rel in &fixtures {
