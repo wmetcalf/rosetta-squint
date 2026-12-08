@@ -54,7 +54,7 @@
     "rosetta-squint-hash": "file:../../../hash/js/rosetta-squint-hash"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26",
     "typescript": "^5.5",
     "vitest": "^4.1.11"
   },
