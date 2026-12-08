@@ -47,3 +47,8 @@ hash/python/*.egg-info/
 .idea/
 .vscode/
 *.swp
+
+# Root SwiftPM manifest (Package.swift) build output. The resolved file is
+# not committed: the root package is a library, consumers resolve their own.
+/.build/
+/Package.resolved
