@@ -2,6 +2,28 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**
+(not yet published). No hash or pixel output changes.
+
+### Changed
+- Minimum supported Rust lowered from **1.95 to 1.88** for `rosetta-squint-decode` and
+  `rosetta-squint`, so both build with the Rust packaged in Ubuntu 24.04 (up to 1.91) and
+  26.04 (1.93). `rosetta-squint-hash` stays at 1.84.
+- The HEIC WebAssembly runtime moves from wasmtime 48 to the **wasmtime 36 LTS** line,
+  which receives security fixes until about August 2027. wasmtime 48 needed Rust 1.95 and
+  was the only dependency above 1.88. Decode speed is unchanged (the module is still
+  compiled ahead of time) and HEIC output is byte-identical.
+- Dependabot no longer proposes wasmtime major versions; patch releases on the LTS line
+  still arrive. The next move is to the 48 LTS line, deliberately.
+
+### Fixed
+- The build-time copy of wasmtime now enables `component-model`, matching the runtime copy
+  (where `wasmtime-wasi` enables it). wasmtime 36 refuses a precompiled module built with
+  different features, which would have silently fallen back to run-time compilation
+  (about 2 s and 60 MB extra per process).
+
 ## [1.2.0] — 2026-12-08
 
 Rust: **`rosetta-squint-decode` 1.1.3 → 1.2.0**, **`rosetta-squint-hash` 1.0.1 → 1.0.2**
