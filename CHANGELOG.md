@@ -2,7 +2,7 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-08 (crates.io only)
 
 Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**
 (not yet published). No hash or pixel output changes.
