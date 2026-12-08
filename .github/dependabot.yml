@@ -6,7 +6,7 @@ version: 2
 # to confirm CI is green before merging.
 #
 # No `ignore` rules for codec deps (Pillow, image, mozjpeg-sys, libwebp-sys2,
-# wasmtime*) on purpose: `ignore` suppresses security-update PRs too, and
+# wasmtime*) on purpose, except wasmtime majors (see the cargo entry): `ignore` suppresses security-update PRs too, and
 # those are exactly the packages where we most want to know about a real
 # CVE. The existing `spec drift check` / `cross-squint-diff` CI gates already
 # catch any byte-exactness regression from a codec bump — see the
@@ -41,6 +41,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Exception to the no-ignore rule above: wasmtime is held on its LTS line
+    # (currently 36.x, supported to about 2027-08) so the decode and squint
+    # crates build on Rust 1.88; newer majors need much newer Rust. Only major
+    # bumps are ignored, so patch releases (where LTS security fixes land)
+    # still arrive. Move to the next LTS (48) deliberately, in its own PR.
+    ignore:
+      - dependency-name: "wasmtime*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
