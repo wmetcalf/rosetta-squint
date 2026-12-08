@@ -2,7 +2,7 @@
 
 This document covers how to cut a new release across all 5 registries. Run the steps in order — most registries have inter-crate ordering dependencies (the umbrella package needs the libs published first).
 
-Currently published on **crates.io**: `rosetta-squint` 1.1.2, `rosetta-squint-decode` 1.1.2, `rosetta-squint-hash` 1.0.1; on **PyPI**: `rosetta-squint-hash` 1.1.0, `rosetta-squint` 1.1.3; on **Maven Central**: `rosetta-squint-hash` 1.0.2, `rosetta-squint-decode` 1.1.1, `rosetta-squint` 1.1.3 (CHANGELOG 1.1.7; last tag `v1.1.6`). Other registries: see [CHANGELOG.md](./CHANGELOG.md), which records per-registry versions. Update this line after each publish.
+Currently published on **crates.io**: `rosetta-squint` 1.2.0, `rosetta-squint-decode` 1.2.0, `rosetta-squint-hash` 1.0.2; on **npm**: `rosetta-squint` 1.1.2, `rosetta-squint-decode` 1.1.1, `rosetta-squint-hash` 1.0.0; on **PyPI**: `rosetta-squint-hash` 1.1.0, `rosetta-squint` 1.1.3; on **Maven Central**: `rosetta-squint-hash` 1.0.2, `rosetta-squint-decode` 1.1.2, `rosetta-squint` 1.1.4; **Go**: `imagehash` v1.0.2, `imagedecode` v1.2.0, `squint` v1.2.0; **Swift**: tag `v1.2.0` (CHANGELOG 1.2.0). Update this line after each publish.
 
 ## Quick map
 
@@ -12,8 +12,8 @@ Currently published on **crates.io**: `rosetta-squint` 1.1.2, `rosetta-squint-de
 | crates.io | `rosetta-squint-hash`, `rosetta-squint-decode`, `rosetta-squint` | `cargo login <token>` | No — must publish in order, index propagation delay |
 | npm | `rosetta-squint-hash`, `rosetta-squint-decode`, `rosetta-squint` | `npm login` | Yes |
 | Maven Central | `io.github.wmetcalf:rosetta-squint-hash`, `rosetta-squint-decode`, `rosetta-squint` | OSSRH/Central user token + GPG key | No — staging then release |
-| SwiftPM | git tag only — no central registry | git push | Implicit |
-| Go modules | git tag only — `pkg.go.dev` discovers via tag | git push | Implicit |
+| SwiftPM | git tag `vX.Y.Z` on the repo; root `Package.swift` | git push | Implicit |
+| Go modules | per-module tags `<module path>/vX.Y.Z` (see Tagging) | git push | Implicit |
 
 ## Pre-release checklist
 
@@ -188,16 +188,32 @@ mvn -Prelease deploy
 
 ## Tagging
 
-After every successful release:
+After every successful release, push the repo tag (this is also the Swift version):
 
 ```bash
-git tag -a v1.0.0 -m "rosetta-squint v1.0.0 — initial publish to PyPI/crates.io/npm/Maven Central"
-git push origin v1.0.0
+git tag -a v1.2.0 -m "rosetta-squint v1.2.0"
+git push origin v1.2.0
 ```
 
-The Go modules (`hash/go/imagehash`, `decode/go/imagedecode`, `squint/go/squint`) are discoverable via `pkg.go.dev` once tagged — no separate publish step.
+**Go needs its own tags.** The Go modules live in subdirectories, so Go only sees tags
+prefixed with the module path; a plain `v1.2.0` is invisible to them. Go versions track
+crates.io. Tag every module whose code changed, on the same commit:
 
-The Swift packages (`hash/swift/RosettaSquintHash`, `decode/swift/RosettaSquintDecode`, `squint/swift/RosettaSquint`) are likewise consumed by SwiftPM directly from the git URL — the tag is what consumers pin to.
+```bash
+git tag -a hash/go/imagehash/v1.0.2     -m "Go imagehash v1.0.2"
+git tag -a decode/go/imagedecode/v1.2.0 -m "Go imagedecode v1.2.0"
+git tag -a squint/go/squint/v1.2.0      -m "Go squint v1.2.0"
+git push origin hash/go/imagehash/v1.0.2 decode/go/imagedecode/v1.2.0 squint/go/squint/v1.2.0
+```
+
+`squint/go/squint/go.mod` must `require` the decode and hash versions being tagged (its
+`replace` directives only apply in-repo; consumers ignore them). Bump those requires in
+the release PR. Verify with `curl https://proxy.golang.org/github.com/wmetcalf/rosetta-squint/squint/go/squint/@v/list`.
+
+**Swift** consumers depend on the repo URL; the root `Package.swift` exposes
+`RosettaSquint`, `RosettaSquintDecode` and `RosettaSquintHash` by pointing into
+`hash/swift`, `decode/swift` and `squint/swift`. When a per-product manifest changes its
+dependencies or targets, mirror the change in the root manifest.
 
 ## Yanking / un-publishing
 

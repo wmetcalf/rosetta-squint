@@ -2,12 +2,17 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.2.0] — 2026-12-08
 
-Rust only: **`rosetta-squint-decode` 1.1.3 → 1.2.0**, **`rosetta-squint-hash` 1.0.1 → 1.0.2**
-and **`rosetta-squint` 1.1.3 → 1.2.0** (not yet published). No hash or pixel output changes; the default limits are unchanged, so
-`decode()` behaves as before and the cross-port `MAX_PIXELS` in `decode/spec/SPEC.md` §3.1
-still holds.
+Rust: **`rosetta-squint-decode` 1.1.3 → 1.2.0**, **`rosetta-squint-hash` 1.0.1 → 1.0.2**
+and **`rosetta-squint` 1.1.3 → 1.2.0** on crates.io (1.1.3 of decode and umbrella was
+never published there; this release also carries the 1.1.8 fix below). No hash or pixel
+output changes; the default limits are unchanged, so `decode()` behaves as before and
+the cross-port `MAX_PIXELS` in `decode/spec/SPEC.md` §3.1 still holds.
+
+Go and Swift: first releases outside users can actually install (see Fixed). Go module
+versions track crates.io: `hash/go/imagehash` **v1.0.2**, `decode/go/imagedecode`
+**v1.2.0**, `squint/go/squint` **v1.2.0**; Swift via git tag **`v1.2.0`**.
 
 ### Added
 
@@ -43,7 +48,14 @@ still holds.
 - Building `rosetta-squint-decode` now also builds wasmtime for the build host.
 
 ### Fixed
-
+- Go: the `squint/go/squint` module required its sibling modules at `v0.0.0` through
+  `replace` directives, which Go ignores in dependencies, and nested modules need
+  path-prefixed tags (`squint/go/squint/vX`) that had never been pushed, so `go get`
+  could not resolve any of the three modules. It now requires tagged versions and
+  releases push per-module tags.
+- Swift: SwiftPM can only consume a git URL with a `Package.swift` at the repository
+  root. A root manifest now exposes `RosettaSquint`, `RosettaSquintDecode` and
+  `RosettaSquintHash`.
 - JPEG: the C shim leaked the whole output buffer (width × height × 3 bytes) whenever libjpeg
   hit a fatal error after decoding had started, because the buffer pointer was a non-`volatile`
   local read after `longjmp`. A truncated or corrupt 4000×4000 JPEG leaked 48 MB per call.
@@ -52,13 +64,14 @@ still holds.
   cap before the host allocates for it, and inputs over 2 GiB are rejected up front.
 - PNG, GIF and TIFF decoders now receive an allocation limit derived from the pixel cap.
 
-## [1.1.8] — unreleased
+## [1.1.8] — 2026-12-07
 
 Transparency-key hash fix. Affects the native decode and umbrella packages:
-**crates.io** `rosetta-squint-decode` and `rosetta-squint` **1.1.2 → 1.1.3**,
+**crates.io** `rosetta-squint-decode` and `rosetta-squint` (shipped in **1.2.0**; 1.1.3 was
+skipped),
 **npm** `rosetta-squint-decode` **1.1.0 → 1.1.1** and `rosetta-squint`
 **1.1.1 → 1.1.2**, **Maven Central** `rosetta-squint-decode` **1.1.1 → 1.1.2** and
-`rosetta-squint` **1.1.3 → 1.1.4**, and the **Go / Swift tag `v1.1.8`**. PyPI is
+`rosetta-squint` **1.1.3 → 1.1.4**, and git tag **`v1.1.8`** (Go / Swift consumers: see 1.2.0). PyPI is
 the reference and is not re-cut; `rosetta-squint-hash` is unchanged everywhere.
 
 ### Fixed
