@@ -157,7 +157,10 @@ reorder the passes:
   `src_h > 100 * src_w` and the height shrinks, it resizes vertically first. Inputs
   taller than 100:1 therefore never followed this spec on Pillow ≤ 12.3, and
   `rosetta-squint-hash` ≤ 1.0.1, which called `Image.resize` directly, disagreed with
-  every native port on them.
+  every native port on them. **That Python output is frozen** (a released hash never
+  changes, `squint/SPEC.md` §1): the Python package keeps the vertical-first order for
+  inputs taller than 100:1 on every Pillow version. 1.1.0 changed it to the spec order;
+  1.1.1 restored it. The frozen values are in `spec/legacy.json` (`ports.python`).
 - **Pillow 13.0**, in `ImagingResampleInner` (`Resample.c`): runs the vertical pass
   first when `(src_h - dst_h) > 2 * (src_w - dst_w)`, i.e. on inputs taller than
   roughly 2:1.
@@ -610,7 +613,7 @@ Parsing: `hex_to_multihash("hex1,hex2,hex3")` splits on `,`, parses each via `he
 
 **3.3 Flood-fill iteration order:** Python `_find_region` iterates `remaining_pixels` in `np.argwhere` order (row-major, y-then-x). Tie-breaking matters because segments containing the same pixels can otherwise end up in different orders, producing different bounding boxes after sorting in step 8. Ports MUST use row-major iteration. Reference cases in `spec/segmentation_cases.json`.
 
-**3.4 Bounding-box float→int rounding:** PIL's `Image.crop((left, top, right, bottom))` accepts floats and internally calls `map(int, map(round, box))` — i.e. **round-half-to-even THEN cast to int** (NOT plain truncate toward zero as an earlier draft of this spec incorrectly stated). Every port must use a half-to-even rounding: Rust `f64::round_ties_even`; Java `Math.rint` (not `Math.round`, which is half-up); Go a half-to-even helper or `math.RoundToEven`; JS a banker's-rounding helper (`Math.round` is half-up); Swift `.rounded(.toNearestOrEven)` (plain `.rounded()` is half-away-from-zero). The `crop-boundary-150.png` and `aspect-wide-120to1-1200x10.png` fixtures land segment boxes on exact `.5` coordinates and fail under any other mode.
+**3.4 Bounding-box float→int rounding:** PIL's `Image.crop((left, top, right, bottom))` accepts floats and internally calls `map(int, map(round, box))` — i.e. **round-half-to-even THEN cast to int** (NOT plain truncate toward zero as an earlier draft of this spec incorrectly stated). Every port must use a half-to-even rounding: Rust `f64::round_ties_even`; Java `Math.rint` (not `Math.round`, which is half-up); Go a half-to-even helper or `math.RoundToEven`; JS a banker's-rounding helper (`Math.round` is half-up); Swift `.rounded(.toNearestOrEven)` (plain `.rounded()` is half-away-from-zero). The `crop-boundary-150.png` and `aspect-wide-120to1-1200x10.png` fixtures land segment boxes on exact `.5` coordinates and fail under any other mode. **Frozen exception:** the Rust, Java and Swift ports have always rounded half away from zero here, and that output is frozen (a released hash never changes, `squint/SPEC.md` §1). Release 1.1.6 switched them to half-to-even; 1.3.1 restored the original rounding. Their values for those two fixtures are in `spec/legacy.json`.
 
 **3.5 Variable-length output:** Each fixture produces a different number of segments depending on image content. Group-2 tests compare the full comma-separated hex string against `goldens.json` — same number of segments, same order, same per-segment hex.
 

@@ -213,16 +213,24 @@ fn bin_encoding_b3() {
 #[test]
 fn crop_resistant_hash_goldens() {
     let cases = fixture_cases("crop_resistant_hash");
+    // Frozen values where this port has always differed from the goldens
+    // (squint/SPEC.md §1: a released hash never changes).
+    let legacy: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(testkit::spec_path::spec_path("legacy.json")).expect("read legacy.json"),
+    )
+    .expect("parse legacy.json");
+    let legacy = &legacy["ports"]["rust"]["crop_resistant_hash"];
     let mut failures: Vec<String> = Vec::new();
 
     for c in &cases {
         let img = load_predecoded(&c.fixture);
         let mh = crop_resistant_hash(&img, None).expect("compute");
         let got = mh.to_hex();
-        if got != c.hex {
+        let want = legacy[&c.fixture]["default"].as_str().unwrap_or(&c.hex);
+        if got != want {
             failures.push(format!(
                 "fixture={} got={} want={}",
-                c.fixture, got, c.hex
+                c.fixture, got, want
             ));
         }
     }

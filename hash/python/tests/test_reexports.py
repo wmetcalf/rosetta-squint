@@ -31,7 +31,14 @@ FIXTURES_DIR = SPEC / "fixtures"
 
 
 def _load_goldens() -> dict:
-    return json.loads(GOLDENS_PATH.read_text())
+    """goldens.json with this package's frozen values (spec/legacy.json)
+    overlaid: a released hash never changes (squint/SPEC.md §1)."""
+    goldens = json.loads(GOLDENS_PATH.read_text())
+    legacy = json.loads((SPEC / "legacy.json").read_text())["ports"]["python"]
+    for algo, fixtures in legacy.items():
+        for fixture, sizes in fixtures.items():
+            goldens["algorithms"][algo]["fixtures"][fixture].update(sizes)
+    return goldens
 
 
 def _load_predecoded(fixture_name: str) -> Image.Image:
