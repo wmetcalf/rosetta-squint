@@ -1,7 +1,9 @@
 /**
  * Hash-stability goldens (squint/SPEC.md §3): every vector in
- * squint/spec/goldens.json must hash to the Python reference hex, through
- * both the Node and the browser entry.
+ * squint/spec/goldens.json must hash to the Python reference hex, or to this
+ * port's frozen value in squint/spec/legacy.json where its released output has
+ * always differed (squint/SPEC.md §1), through both the Node and the browser
+ * entry.
  */
 import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
@@ -24,6 +26,11 @@ describe("squint goldens", () => {
       const goldens = JSON.parse(
         await readFile(new URL("squint/spec/goldens.json", ROOT), "utf8"),
       ) as { vectors: Vector[] };
+      const legacy = (
+        JSON.parse(await readFile(new URL("squint/spec/legacy.json", ROOT), "utf8")) as {
+          ports: Record<string, Record<string, Record<string, string>>>;
+        }
+      ).ports.js ?? {};
       expect(goldens.vectors.length).toBeGreaterThanOrEqual(150);
       const hashers: Array<[string, (b: Uint8Array) => Promise<{ toString(): string }>]> = [
         ["phash", (b) => entry.phashBytes(b, 8)],
@@ -35,14 +42,15 @@ describe("squint goldens", () => {
       for (const v of goldens.vectors) {
         const bytes = new Uint8Array(await readFile(new URL(v.path, ROOT)));
         for (const [name, fn] of hashers) {
+          const want = legacy[v.path]?.[name] ?? v.hashes[name];
           let got: string;
           try {
             got = (await fn(bytes)).toString();
           } catch (err) {
-            if (v.native !== "exact_or_error") failures.push(`${v.path} ${name}: ${String(err)}`);
+            if (v.native !== "exact_or_error" && want !== "error") failures.push(`${v.path} ${name}: ${String(err)}`);
             continue;
           }
-          if (got !== v.hashes[name]) failures.push(`${v.path} ${name}: got ${got} want ${v.hashes[name]}`);
+          if (got !== want) failures.push(`${v.path} ${name}: got ${got} want ${want}`);
         }
       }
       expect(failures, failures.join("\n")).toEqual([]);

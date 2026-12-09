@@ -139,16 +139,12 @@ public final class GIFDecoder {
         }
         byte[] data = new byte[(int) outSize];
 
-        // Fill the canvas the way Pillow builds the first frame
-        // (GifImagePlugin.load_prepare): with the transparency index (alpha 0)
-        // when there is one, else with index 0. The LSD background index
-        // (bgIndex) is not used.
-        int fillIndex = hasAlpha ? transparentIndex : 0;
+        // Fill canvas background.
         byte bgR = 0, bgG = 0, bgB = 0;
-        if (fillIndex < paletteEntries) {
-            bgR = palette[fillIndex * 3];
-            bgG = palette[fillIndex * 3 + 1];
-            bgB = palette[fillIndex * 3 + 2];
+        if (bgIndex < paletteEntries) {
+            bgR = palette[bgIndex * 3];
+            bgG = palette[bgIndex * 3 + 1];
+            bgB = palette[bgIndex * 3 + 2];
         }
         int total = canvasWidth * canvasHeight;
         if (!hasAlpha) {
@@ -158,11 +154,12 @@ public final class GIFDecoder {
                 data[i * 3 + 2] = bgB;
             }
         } else {
+            // For RGBA canvas, background pixels are fully opaque bg color.
             for (int i = 0; i < total; i++) {
                 data[i * 4]     = bgR;
                 data[i * 4 + 1] = bgG;
                 data[i * 4 + 2] = bgB;
-                data[i * 4 + 3] = 0;
+                data[i * 4 + 3] = (byte) 255;
             }
         }
 

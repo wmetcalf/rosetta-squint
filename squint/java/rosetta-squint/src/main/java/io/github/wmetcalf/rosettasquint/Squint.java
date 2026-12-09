@@ -3,7 +3,6 @@ package io.github.wmetcalf.rosettasquint;
 import io.github.wmetcalf.rosettasquint.decode.Channels;
 import io.github.wmetcalf.rosettasquint.decode.DecodedImage;
 import io.github.wmetcalf.rosettasquint.decode.Decoder;
-import io.github.wmetcalf.rosettasquint.decode.Format;
 import io.github.wmetcalf.rosettasquint.hash.AverageHash;
 import io.github.wmetcalf.rosettasquint.hash.ColorHash;
 import io.github.wmetcalf.rosettasquint.hash.CropResistantHash;
@@ -147,60 +146,9 @@ public final class Squint {
         }
     }
 
-    /**
-     * True when a decoded RGBA image's alpha comes from a transparency key (PNG
-     * tRNS on colour types 0/2/3, GIF Graphic Control Extension index) rather
-     * than from an alpha channel.
-     *
-     * <p>Pillow opens those inputs as 1/L/I;16/RGB/P with
-     * {@code info["transparency"]}, and the reference hash converts them to RGB
-     * without compositing, so their transparent pixels hash as the stored
-     * colour. The decoder still reports them as RGBA (decode SPEC §11/§12); the
-     * alpha must be discarded here, not composited onto black by the hash
-     * (squint/SPEC.md §2).
-     */
-    static boolean alphaIsTransparencyKey(byte[] bytes, DecodedImage d) {
-        if (d.channels() != Channels.RGBA) {
-            return false;
-        }
-        if (d.format() == Format.GIF) {
-            return true;
-        }
-        if (d.format() != Format.PNG || bytes.length <= 25) {
-            return false;
-        }
-        // IHDR is always the first chunk: 8-byte signature, length (4), type (4),
-        // width (4), height (4), bit depth (1), colour type (1).
-        boolean ihdr = bytes[12] == 'I' && bytes[13] == 'H' && bytes[14] == 'D' && bytes[15] == 'R';
-        int ct = bytes[25] & 0xFF;
-        return ihdr && (ct == 0 || ct == 2 || ct == 3);
-    }
-
-    /** Return {@code d} with its alpha channel removed (stored RGB kept). */
-    static DecodedImage dropAlpha(DecodedImage d) {
-        byte[] rgba = d.unsafeData();
-        byte[] rgb = new byte[Math.multiplyExact(Math.multiplyExact(d.width(), d.height()), 3)];
-        for (int i = 0, o = 0; o < rgb.length; i += 4, o += 3) {
-            rgb[o] = rgba[i];
-            rgb[o + 1] = rgba[i + 1];
-            rgb[o + 2] = rgba[i + 2];
-        }
-        return new DecodedImage(d.width(), d.height(), rgb, Channels.RGB, d.format());
-    }
-
-    /**
-     * Decode raw image bytes to a {@link BufferedImage}.
-     *
-     * <p>This is the image every port hashes for these bytes. A transparency key
-     * (PNG tRNS on a non-alpha colour type, GIF transparency index) is dropped
-     * rather than returned as alpha, matching Pillow's {@code Image.open()} and
-     * the Python reference hashes (squint/SPEC.md §2).
-     */
+    /** Decode raw image bytes to a {@link BufferedImage}. */
     public static BufferedImage decodeBytes(byte[] bytes) throws Exception {
         DecodedImage d = Decoder.decode(bytes);
-        if (alphaIsTransparencyKey(bytes, d)) {
-            d = dropAlpha(d);
-        }
         return decodedToBufferedImage(d);
     }
 

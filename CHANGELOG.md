@@ -2,10 +2,43 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.1] — Unreleased
 
-Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**
-(not yet published). No hash or pixel output changes.
+**Restores every hash 1.1.8 changed.** Release 1.1.8 changed the native ports' hashes for
+transparent PNGs and GIFs, breaking the rule that a released hash never changes
+(`squint/SPEC.md` §1). This release reverts those changes in every native port, so hashes are
+again the values every release before 1.1.8 produced. Python never changed.
+
+Native decode and umbrella packages: **crates.io** `rosetta-squint-decode` and
+`rosetta-squint` **1.3.0 → 1.3.1**, **npm** `rosetta-squint-decode` **1.1.1 → 1.1.2** and
+`rosetta-squint` **1.1.2 → 1.1.3**, **Maven Central** `rosetta-squint-decode`
+**1.1.2 → 1.1.3** and `rosetta-squint` **1.1.4 → 1.1.5**, **Go** `imagedecode` and `squint`
+**v1.3.1**, **Swift** tag **`v1.3.1`**. `rosetta-squint-hash` and PyPI are unchanged.
+
+### Fixed (reverts 1.1.8)
+- **Rust, Go, JS, Java, Swift:** palette PNGs with tRNS, colour-key PNGs (colour types 0
+  and 2) and transparent GIFs hash as they did before 1.1.8. The umbrellas no longer drop
+  the decoder's alpha, and the decoders again return the pre-1.1.8 pixels for colour-key
+  PNGs.
+- **Rust, Go, JS, Java, Swift:** GIFs whose first frame is smaller than the logical screen
+  decode and hash as before 1.1.8. Rust again clips, rather than refuses, a first frame
+  extending beyond the screen.
+- Hashes stored with 1.1.8 through 1.3.0 for those images (about two days of releases)
+  change back. Hashes stored with any earlier release, and every other hash, are
+  unaffected.
+
+### Tests
+- New `squint/spec/legacy.json` freezes each native port's own value wherever it has always
+  differed from the Python reference. Every port's golden test asserts it, so CI fails on
+  any change to a released hash. Each value was produced by the pre-1.1.8 code and checked
+  byte-for-byte against this release.
+- The ten decode fixtures 1.1.8 added (duplicates of `squint/spec/fixtures` files) are
+  removed from the decode spec, since their goldens encoded the reverted pixels.
+
+## [1.3.0] — 2026-12-08 (crates.io only)
+
+Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**.
+No hash or pixel output changes relative to 1.2.0.
 
 ### Changed
 - Minimum supported Rust lowered from **1.95 to 1.88** for `rosetta-squint-decode` and
@@ -87,6 +120,9 @@ versions track crates.io: `hash/go/imagehash` **v1.0.2**, `decode/go/imagedecode
 - PNG, GIF and TIFF decoders now receive an allocation limit derived from the pixel cap.
 
 ## [1.1.8] — 2026-12-07
+
+> **Reverted in 1.3.1.** This release changed released native hashes, which
+> `squint/SPEC.md` §1 forbids. 1.3.1 restores the pre-1.1.8 values.
 
 Transparency-key hash fix. Affects the native decode and umbrella packages:
 **crates.io** `rosetta-squint-decode` and `rosetta-squint` (shipped in **1.2.0**; 1.1.3 was

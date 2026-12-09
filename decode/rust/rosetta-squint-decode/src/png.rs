@@ -2,7 +2,7 @@ use crate::error::{DecodeError, DecodeErrorKind};
 use crate::limits::{check_dimensions, DecodeLimits};
 use crate::types::{Channels, DecodedImage, Format};
 
-use image::{ColorType, DynamicImage, ImageBuffer, Luma, Rgb};
+use image::ColorType;
 use std::io::Cursor;
 
 pub(crate) fn decode_png(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedImage, DecodeError> {
@@ -50,17 +50,6 @@ pub(crate) fn decode_png(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedI
                 format!("image::decode failed: {}", e),
             ))
         }
-    };
-
-    // Colour types 0 (grayscale) and 2 (truecolour) carry transparency only as
-    // a tRNS colour key. Pillow opens them as 1/L/I;16/RGB with
-    // info["transparency"] and the golden generator converts them to RGB, so
-    // the key never becomes alpha (SPEC §11). The image crate expands tRNS to
-    // an alpha channel; strip it again before the per-type conversions below.
-    let img = if png_colour_type(bytes).is_some_and(|ct| ct == 0 || ct == 2) {
-        strip_colour_key_alpha(img)
-    } else {
-        img
     };
 
     let width = img.width() as usize;
@@ -193,43 +182,4 @@ pub(crate) fn decode_png(bytes: &[u8], limits: &DecodeLimits) -> Result<DecodedI
         channels,
         format: Format::Png,
     })
-}
-
-/// IHDR colour type. IHDR is always the first chunk: 8-byte signature, length
-/// (4), type (4), width (4), height (4), bit depth (1), colour type (1).
-fn png_colour_type(bytes: &[u8]) -> Option<u8> {
-    if bytes.get(12..16) != Some(b"IHDR".as_slice()) {
-        return None;
-    }
-    bytes.get(25).copied()
-}
-
-/// Drop the alpha channel the image crate adds for a tRNS colour key, keeping
-/// the stored samples (including full 16-bit gray, which Pillow clips).
-fn strip_colour_key_alpha(img: DynamicImage) -> DynamicImage {
-    match img {
-        DynamicImage::ImageLumaA8(b) => {
-            DynamicImage::ImageLuma8(ImageBuffer::from_fn(b.width(), b.height(), |x, y| {
-                Luma([b.get_pixel(x, y)[0]])
-            }))
-        }
-        DynamicImage::ImageLumaA16(b) => {
-            DynamicImage::ImageLuma16(ImageBuffer::from_fn(b.width(), b.height(), |x, y| {
-                Luma([b.get_pixel(x, y)[0]])
-            }))
-        }
-        DynamicImage::ImageRgba8(b) => {
-            DynamicImage::ImageRgb8(ImageBuffer::from_fn(b.width(), b.height(), |x, y| {
-                let p = b.get_pixel(x, y);
-                Rgb([p[0], p[1], p[2]])
-            }))
-        }
-        DynamicImage::ImageRgba16(b) => {
-            DynamicImage::ImageRgb16(ImageBuffer::from_fn(b.width(), b.height(), |x, y| {
-                let p = b.get_pixel(x, y);
-                Rgb([p[0], p[1], p[2]])
-            }))
-        }
-        other => other,
-    }
 }

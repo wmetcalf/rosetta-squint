@@ -106,21 +106,14 @@ public final class PNGDecoder {
             || (imgType == BufferedImage.TYPE_CUSTOM
                 && img.getColorModel() instanceof IndexColorModel);
 
-        // Colour types 0 (grayscale) and 2 (truecolour) carry transparency only as a
-        // tRNS colour key. Pillow opens them as 1/L/I;16/RGB with info["transparency"]
-        // and the golden generator converts them to RGB, so the key never becomes
-        // alpha (SPEC §11). ImageIO adds an alpha band for the key; ignore it and
-        // keep the stored samples.
-        boolean colourKey = isColourKeyType(bytes);
-
         if (isIndexed) {
             // Determine whether the original palette has alpha (tRNS chunk).
-            boolean srcHasAlpha = !colourKey && img.getColorModel().hasAlpha();
+            boolean srcHasAlpha = img.getColorModel().hasAlpha();
             return decodeIndexed(img, width, height, srcHasAlpha);
         }
 
         // ── Determine channel count from the source image ────────────────────────────
-        boolean hasAlpha = !colourKey && img.getColorModel().hasAlpha();
+        boolean hasAlpha = img.getColorModel().hasAlpha();
         int colorSpaceType = img.getColorModel().getColorSpace().getType();
         boolean isGray  = (colorSpaceType == ColorSpace.TYPE_GRAY);
         int bitsPerSample = img.getColorModel().getComponentSize(0);
@@ -189,18 +182,6 @@ public final class PNGDecoder {
         }
 
         return new DecodedImage(width, height, out, channels, Format.PNG);
-    }
-
-    /**
-     * True for IHDR colour type 0 or 2. IHDR is always the first chunk: 8-byte
-     * signature, length (4), type (4), width (4), height (4), bit depth (1),
-     * colour type (1).
-     */
-    private static boolean isColourKeyType(byte[] bytes) {
-        if (bytes.length <= 25 || bytes[12] != 'I' || bytes[13] != 'H' || bytes[14] != 'D' || bytes[15] != 'R') {
-            return false;
-        }
-        return bytes[25] == 0 || bytes[25] == 2;
     }
 
     /**

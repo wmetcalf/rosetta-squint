@@ -58,56 +58,11 @@ public enum RosettaSquint {
         )
     }
 
-    /// True when a decoded RGBA image's alpha comes from a transparency key
-    /// (PNG tRNS on colour types 0/2/3, GIF Graphic Control Extension index)
-    /// rather than from an alpha channel.
-    ///
-    /// Pillow opens those inputs as 1/L/I;16/RGB/P with `info["transparency"]`,
-    /// and the reference hash converts them to RGB without compositing, so
-    /// their transparent pixels hash as the stored colour. The decoder still
-    /// reports them as RGBA (decode SPEC §11/§12); the alpha must be discarded
-    /// here, not composited onto black by the hash (squint/SPEC.md §2).
-    static func alphaIsTransparencyKey(_ bytes: [UInt8], _ d: RosettaSquintDecode.DecodedImage) -> Bool {
-        guard d.channels == RosettaSquintDecode.Channels.rgba else { return false }
-        switch d.format {
-        case .gif:
-            return true
-        case .png:
-            // IHDR is always the first chunk: 8-byte signature, length (4),
-            // type (4), width (4), height (4), bit depth (1), colour type (1).
-            guard bytes.count > 25, Array(bytes[12..<16]) == Array("IHDR".utf8) else { return false }
-            let ct = bytes[25]
-            return ct == 0 || ct == 2 || ct == 3
-        default:
-            return false
-        }
-    }
-
-    /// The image every port hashes for `bytes`: a transparency key is dropped
-    /// (stored RGB kept), not kept as alpha.
-    static func canonical(_ bytes: [UInt8], _ d: RosettaSquintDecode.DecodedImage) -> RosettaSquintHash.RGBImage {
-        guard alphaIsTransparencyKey(bytes, d) else { return adapt(d) }
-        var rgb = [UInt8]()
-        rgb.reserveCapacity(d.width * d.height * 3)
-        var i = 0
-        while i + 3 < d.data.count {
-            rgb.append(d.data[i])
-            rgb.append(d.data[i + 1])
-            rgb.append(d.data[i + 2])
-            i += 4
-        }
-        return RosettaSquintHash.RGBImage(width: d.width, height: d.height, data: rgb, channels: .rgb)
-    }
-
     /// Decode raw image bytes (any supported format) into an `RGBImage`.
-    ///
-    /// A transparency key (PNG tRNS on a non-alpha colour type, GIF
-    /// transparency index) is dropped rather than returned as alpha, matching
-    /// Pillow's `Image.open()` and the Python reference hashes (squint/SPEC.md §2).
     public static func decodeBytes(_ bytes: [UInt8]) throws -> RosettaSquintHash.RGBImage {
         do {
             let decoded = try RosettaSquintDecode.Decoder.decode(bytes)
-            return canonical(bytes, decoded)
+            return adapt(decoded)
         } catch let e as RosettaSquintDecode.DecodeError {
             throw RSError.decode(e)
         }
