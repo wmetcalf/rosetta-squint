@@ -27,6 +27,9 @@ import rosetta_squint_hash as rih
 
 SPEC = Path(__file__).resolve().parent.parent.parent / "spec"
 GOLDENS = json.loads((SPEC / "goldens.json").read_text())
+# Frozen values where this package has always differed from the goldens
+# (squint/SPEC.md §1: a released hash never changes).
+LEGACY = json.loads((SPEC / "legacy.json").read_text())["ports"]["python"]
 
 # goldens.json algorithm name -> call taking (image, size-or-binbits).
 ALGORITHMS: dict[str, Callable[[Image.Image, int], object]] = {
@@ -65,6 +68,7 @@ def test_every_algorithm_is_covered():
 
 @pytest.mark.parametrize("algo,fixture,size,expected", _cases(), ids=lambda v: str(v))
 def test_matches_goldens(algo: str, fixture: str, size: int, expected: str):
+    expected = LEGACY.get(algo, {}).get(fixture, {}).get(str(size), expected)
     got = str(ALGORITHMS[algo](_load_predecoded(fixture), size))
     assert got == expected, f"{algo}({size}) on {fixture}: got {got}, want {expected}"
 
@@ -75,5 +79,6 @@ def test_matches_goldens(algo: str, fixture: str, size: int, expected: str):
     ids=lambda v: str(v)[:40],
 )
 def test_crop_resistant_hash_matches_goldens(fixture: str, expected: str):
+    expected = LEGACY.get("crop_resistant_hash", {}).get(fixture, {}).get("default", expected)
     got = str(rih.crop_resistant_hash(_load_predecoded(fixture)))
     assert got == expected, f"crop_resistant_hash on {fixture}: got {got}, want {expected}"

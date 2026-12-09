@@ -33,80 +33,12 @@ function readPngHeaderBitDepth(bytes: Uint8Array): { bitDepth: number; colorType
   };
 }
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes: Uint8Array, start: number, end: number): number {
-  let c = 0xffffffff;
-  for (let i = start; i < end; i++) c = CRC_TABLE[(c ^ bytes[i]!) & 0xff]! ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-/**
- * Remove intact tRNS chunks from a colour type 0 (grayscale) or 2 (truecolour)
- * PNG. Those types carry transparency only as a colour key: Pillow opens them
- * as 1/L/I;16/RGB with info["transparency"] and the golden generator converts
- * them to RGB, so the key never touches the samples (SPEC §11). pngjs instead
- * zeroes all four channels of every key-coloured pixel. A tRNS is removed only
- * when IHDR comes first and its CRC is valid; before IDAT it must also hold at
- * least the key (2 bytes for type 0, 6 for type 2: Pillow reads that prefix).
- * Pillow ignores a tRNS after IDAT. Anything else returns the input unchanged
- * so pngjs still reports the canonical error.
- */
-function stripColourKeyTrns(bytes: Uint8Array, colourType: number): Uint8Array {
-  if (String.fromCharCode(...bytes.subarray(12, 16)) !== "IHDR") return bytes;
-  const keyLength = colourType === 0 ? 2 : 6;
-  let seenIdat = false;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const kept: Array<[number, number]> = [];
-  let pos = 8;
-  let keepFrom = 0;
-  let stripped = false;
-  while (pos + 12 <= bytes.length) {
-    const length = view.getUint32(pos, false);
-    const end = pos + 12 + length;
-    if (end > bytes.length) return bytes;
-    const type = String.fromCharCode(bytes[pos + 4]!, bytes[pos + 5]!, bytes[pos + 6]!, bytes[pos + 7]!);
-    if (type === "IDAT") seenIdat = true;
-    if (type === "tRNS") {
-      // Pillow stops reading chunks at the first IDAT, so a later tRNS is
-      // ignored there and is removed here whatever its length.
-      if (!seenIdat && length < keyLength) return bytes;
-      if (crc32(bytes, pos + 4, pos + 8 + length) !== view.getUint32(pos + 8 + length, false)) return bytes;
-      kept.push([keepFrom, pos]);
-      keepFrom = end;
-      stripped = true;
-    }
-    pos = end;
-    if (type === "IEND") break;
-  }
-  if (!stripped) return bytes;
-  kept.push([keepFrom, bytes.length]);
-  const out = new Uint8Array(kept.reduce((n, [a, b]) => n + (b - a), 0));
-  let at = 0;
-  for (const [a, b] of kept) {
-    out.set(bytes.subarray(a, b), at);
-    at += b - a;
-  }
-  return out;
-}
-
 export function decodePng(bytes: Uint8Array): DecodedImage {
   // Check declared dimensions before invoking pngjs to catch decompression bombs early.
   const ihdrDims = readPngIhdrDimensions(bytes);
   if (ihdrDims !== null) {
     checkDimensions(ihdrDims.width, ihdrDims.height, "png");
   }
-
-  const colourType = bytes.length > PNG_IHDR_COLORTYPE_OFFSET ? bytes[PNG_IHDR_COLORTYPE_OFFSET] : undefined;
-  if (colourType === 0 || colourType === 2) bytes = stripColourKeyTrns(bytes, colourType);
 
   const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const header = readPngHeaderBitDepth(bytes);

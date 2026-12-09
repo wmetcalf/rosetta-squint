@@ -420,15 +420,8 @@ skip the two-pass detection: always output RGBA.
 | 2 (RGB) | RGB | 3 |
 | 3 (paletted, no tRNS) | RGB | 3 (look up palette per pixel) |
 | 3 (paletted + tRNS) | RGBA | 4 (palette index → palette RGB; tRNS gives alpha per palette entry) |
-| 0 or 2 + tRNS (colour key) | as without tRNS | 3 — the key is **not** applied (see below) |
 | 4 (grayscale + alpha) | RGBA | 4 |
 | 6 (RGB + alpha) | RGBA | 4 |
-
-**Colour-key tRNS (colour types 0 and 2):** Pillow opens these as `L` / `I;16` /
-`RGB` with `info["transparency"]` and its `convert("RGB")` ignores the key, so
-decoders return the opaque samples (RGB, 3 channels) and never synthesize an
-alpha channel from the key. 16-bit grayscale follows Pillow's `I;16 → L` path:
-each sample is clipped to 255 (`min(v, 255)`), not shifted.
 
 **Bit depth handling:**
 - 1, 2, 4-bit: expanded to 8-bit (palette indices for color type 3; gray values scaled to [0, 255] for color type 0)
@@ -465,21 +458,6 @@ matching PIL's default `.convert('RGB')` or `.convert('RGBA')` semantics.
 **Output channels:**
 - GIF without Graphic Control Extension transparency → RGB (3 channels) via palette lookup
 - GIF with GCE transparency index → RGBA (4 channels); transparent pixels get alpha=0
-
-**Canvas:** the output is the logical-screen size. Pixels outside the first
-frame's image descriptor take the transparency index (alpha 0) when the frame
-has one, else palette index 0 — Pillow's `GifImagePlugin.load_prepare`. The
-logical-screen background-colour index is never used. The palette is the first
-frame's local colour table when present, else the global table. The
-transparency index comes from the last Graphic Control Extension before the
-first image that has the transparency flag set; a later GCE without the flag
-does not clear it (Pillow never clears `info["transparency"]`). A first frame
-that extends beyond the logical screen is refused (`corruptInput`): Pillow
-grows the canvas, the ports do not.
-
-**Hashing note:** the alpha channel produced for palette/GIF transparency is a
-transparency *key*, which `rosetta-squint` drops before hashing (squint/SPEC.md
-§2) because Pillow's `convert("RGB")` of a `P` image drops it.
 
 **Multi-frame:** v1 decodes the first frame only. Matches PIL's
 `Image.open(gif).convert(...).tobytes()` default. Multi-frame iteration

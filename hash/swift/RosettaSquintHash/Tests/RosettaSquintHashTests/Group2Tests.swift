@@ -186,11 +186,19 @@ final class Group2CropResistantHashTests: XCTestCase {
             return
         }
 
+        // Frozen values where this port has always differed from the goldens
+        // (squint/SPEC.md §1: a released hash never changes).
+        struct Legacy: Decodable { let ports: [String: [String: [String: [String: String]]]] }
+        let legacyData = try Data(contentsOf: URL(fileURLWithPath: "\(TestKit.SPEC_DIR)/legacy.json"))
+        let legacy = try JSONDecoder().decode(Legacy.self, from: legacyData)
+            .ports["swift"]?["crop_resistant_hash"] ?? [:]
+
         var failures: [String] = []
         for fixture in entry.fixtures.keys.sorted() {
             guard let sizes = entry.fixtures[fixture],
                   let hexOpt = sizes["default"],
-                  let expectedHex = hexOpt else { continue }
+                  let goldenHex = hexOpt else { continue }
+            let expectedHex = legacy[fixture]?["default"] ?? goldenHex
 
             let img = try TestKit.loadPredecoded(fixture)
             let mh = try cropResistantHash(img)

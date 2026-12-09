@@ -128,16 +128,12 @@ function emitFrame(
 
   const data = new Uint8Array(canvasWidth * canvasHeight * bpp);
 
-  // Fill the canvas the way Pillow builds the first frame
-  // (GifImagePlugin.load_prepare): with the transparency index (alpha 0) when
-  // there is one, else with index 0. The LSD background index is not used.
-  void bgIndex;
-  const fillIndex = transparentIndex ?? 0;
+  // Fill canvas background
   let bgR = 0, bgG = 0, bgB = 0;
-  if (fillIndex < paletteEntries) {
-    bgR = palette[fillIndex * 3]!;
-    bgG = palette[fillIndex * 3 + 1]!;
-    bgB = palette[fillIndex * 3 + 2]!;
+  if (bgIndex < paletteEntries) {
+    bgR = palette[bgIndex * 3]!;
+    bgG = palette[bgIndex * 3 + 1]!;
+    bgB = palette[bgIndex * 3 + 2]!;
   }
   const total = canvasWidth * canvasHeight;
   if (!hasAlpha) {
@@ -147,11 +143,12 @@ function emitFrame(
       data[i * 3 + 2] = bgB;
     }
   } else {
+    // For RGBA canvas, background pixels are fully opaque bg color
     for (let i = 0; i < total; i++) {
       data[i * 4]     = bgR;
       data[i * 4 + 1] = bgG;
       data[i * 4 + 2] = bgB;
-      data[i * 4 + 3] = 0;
+      data[i * 4 + 3] = 255;
     }
   }
 
@@ -393,11 +390,11 @@ class GIFParser {
       this.skipSubBlocks();
     }
 
-    // Pillow sets info["transparency"] from every GCE with the flag set and
-    // never clears it, so a later GCE without the flag keeps the index.
     const transparentFlag = packed & 0x01;
     if (transparentFlag !== 0) {
       tidxBox.value = tidx;
+    } else {
+      tidxBox.value = null;
     }
   }
 

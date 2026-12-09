@@ -86,25 +86,28 @@ def _very_tall_input() -> Image.Image:
     return Image.fromarray(((x * 53 + y * 7 + (x * y) // 11) % 256).astype(np.uint8), mode="L")
 
 
-# Hex output of hash/go/imagehash on the same pixels (saved as an 'L' PNG).
-VERY_TALL_GO_REFERENCE = {
-    ("average_hash", 8): "1d7b01607199f698",
-    ("dhash", 8): "f1c3218181324432",
-    ("dhash_vertical", 8): "e30000f00bf86698",
-    ("phash", 8): "88825d975f171d87",
-    ("average_hash", 16): "07f0e0073ffd1f877ff9400700017e3d7f0001ff0181e1ffbfc00c06f078c3c0",
-    ("dhash", 16): "fd81851ff841f81f808182158901b021a0034244070d06803004102400e00f0e",
-    ("dhash_vertical", 16): "f0071ff80003e1f0001f00803f7fff0000ff0007e000fefe1f00003cf03083c0",
-    ("phash", 16): "8822820a1d77823a183e57da18fe972fcc2917570d7ed2784d6f93179a2752b7",
+# Hex output of rosetta-squint-hash 1.0.1 on Pillow 12.3.0 for the same
+# pixels. Pillow <= 12.3 runs the vertical pass first past 100:1, so these
+# differ from the Go port; they are frozen because a released hash never
+# changes (squint/SPEC.md §1).
+VERY_TALL_FROZEN = {
+    ("average_hash", 8): "1cf38020f8997698",
+    ("average_hash", 16): "07f0e0073ffc1f07fffce00f0000fe3ffe0001ff0180e1ff3fc00c0ff07cc3c0",
+    ("dhash", 8): "704210400032c430",
+    ("dhash", 16): "fe80031ff040d80f00400028050050202000024807040380f000302800e00f07",
+    ("dhash_vertical", 8): "f10800f809f86688",
+    ("dhash_vertical", 16): "f0071ff80f03e0f0000f01803e7ffe0001ff0007e0007fff1e00003ff0700380",
+    ("phash", 8): "cd871d8359171d17",
+    ("phash", 16): "8d76871d0c3697555837135d186f1316cd3f12560d3b121d4d7f92559a735715",
 }
 
 
-@pytest.mark.parametrize("algo,size", sorted(VERY_TALL_GO_REFERENCE))
-def test_very_tall_input_matches_go_port(algo: str, size: int):
+@pytest.mark.parametrize("algo,size", sorted(VERY_TALL_FROZEN))
+def test_very_tall_input_keeps_its_released_hash(algo: str, size: int):
     import rosetta_squint_hash
 
     got = str(getattr(rosetta_squint_hash, algo)(_very_tall_input(), hash_size=size))
-    assert got == VERY_TALL_GO_REFERENCE[(algo, size)], (
-        f"{algo}({size}) on a 240:1 input diverged from the Go port — the resize "
-        "is no longer running in spec order (Pillow <= 12.3 reorders past 100:1)"
+    assert got == VERY_TALL_FROZEN[(algo, size)], (
+        f"{algo}({size}) on a 240:1 input changed from the value every release "
+        "up to 1.0.1 produced (vertical pass first past 100:1)"
     )

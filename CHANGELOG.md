@@ -2,10 +2,64 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.1] — Unreleased
 
-Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**
-(not yet published). No hash or pixel output changes.
+**Restores every released hash that a later release changed.** A released hash must never
+change (`squint/SPEC.md` §1). Releases 1.1.5, 1.1.6 and 1.1.8 each changed some, to make a
+port agree with the others. This release reverts all three, so every port again returns the
+hash it first returned for each input.
+
+- **crates.io:** `rosetta-squint-hash` **1.0.2 → 1.0.3**, `rosetta-squint-decode` and
+  `rosetta-squint` **1.3.0 → 1.3.1**.
+- **npm:** `rosetta-squint-decode` **1.1.1 → 1.1.2**, `rosetta-squint` **1.1.2 → 1.1.3**.
+- **Maven Central:** `rosetta-squint-hash` **1.0.2 → 1.0.3**, `rosetta-squint-decode`
+  **1.1.2 → 1.1.3**, `rosetta-squint` **1.1.4 → 1.1.5**.
+- **PyPI:** `rosetta-squint-hash` **1.1.0 → 1.1.1**, `rosetta-squint` **1.1.3 → 1.1.4**
+  (requires hash ≥ 1.1.1).
+- **Go:** `imagedecode` and `squint` **v1.3.1**. **Swift:** tag **`v1.3.1`**.
+
+npm `rosetta-squint-hash` and Go `imagehash` never changed a hash and are not re-cut.
+
+The cost: hashes stored with a reverting release for the affected inputs change back. That
+means 1.1.8–1.3.0 for transparent PNGs and GIFs (about two days), PyPI hash 1.1.0 for images
+taller than 100:1, and the 1.1.6 crop-rounding releases for `crop_resistant_hash` (about six
+weeks).
+
+### Fixed (reverts 1.1.5)
+- **Python (`rosetta-squint-hash`):** images more than 100× taller than wide hash as in
+  1.0.1 and earlier, with the vertical resize pass first, on any Pillow version. Checked
+  against 1.0.1 on Pillow 12.3.0 over every hash fixture, algorithm and size plus 12
+  synthetic tall images (2,432 values, 0 differences). Every other input is unaffected.
+
+### Fixed (reverts 1.1.6)
+- **Rust, Java, Swift `crop_resistant_hash`:** crop boxes round half away from zero again,
+  as before 1.1.6 (crates hash 1.0.0, Maven hash 1.0.1). Affects images whose segment boxes
+  land on exact `.5` coordinates. Go and JS always rounded half to even and are unchanged.
+
+### Fixed (reverts 1.1.8)
+- **Rust, Go, JS, Java, Swift:** palette PNGs with tRNS, colour-key PNGs (colour types 0
+  and 2) and transparent GIFs hash as they did before 1.1.8. The umbrellas no longer drop
+  the decoder's alpha, and the decoders again return the pre-1.1.8 pixels for colour-key
+  PNGs.
+- **Rust, Go, JS, Java, Swift:** GIFs whose first frame is smaller than the logical screen
+  decode and hash as before 1.1.8. Rust again clips, rather than refuses, a first frame
+  extending beyond the screen.
+- Hashes stored with 1.1.8 through 1.3.0 for those images (about two days of releases)
+  change back. Hashes stored with any earlier release, and every other hash, are
+  unaffected.
+
+### Tests
+- New `squint/spec/legacy.json` and `hash/spec/legacy.json` freeze each port's own value
+  wherever it has always differed from the reference goldens. Every port's golden test asserts it, so CI fails on
+  any change to a released hash. Each value was produced by the pre-1.1.8 code and checked
+  byte-for-byte against this release.
+- The ten decode fixtures 1.1.8 added (duplicates of `squint/spec/fixtures` files) are
+  removed from the decode spec, since their goldens encoded the reverted pixels.
+
+## [1.3.0] — 2026-12-08 (crates.io only)
+
+Rust only: **`rosetta-squint-decode` 1.2.0 → 1.3.0** and **`rosetta-squint` 1.2.0 → 1.3.0**.
+No hash or pixel output changes relative to 1.2.0.
 
 ### Changed
 - Minimum supported Rust lowered from **1.95 to 1.88** for `rosetta-squint-decode` and
@@ -87,6 +141,9 @@ versions track crates.io: `hash/go/imagehash` **v1.0.2**, `decode/go/imagedecode
 - PNG, GIF and TIFF decoders now receive an allocation limit derived from the pixel cap.
 
 ## [1.1.8] — 2026-12-07
+
+> **Reverted in 1.3.1.** This release changed released native hashes, which
+> `squint/SPEC.md` §1 forbids. 1.3.1 restores the pre-1.1.8 values.
 
 Transparency-key hash fix. Affects the native decode and umbrella packages:
 **crates.io** `rosetta-squint-decode` and `rosetta-squint` (shipped in **1.2.0**; 1.1.3 was
@@ -180,6 +237,9 @@ runtime dependencies.
 
 ## [1.1.6] — 2026-10-28
 
+> **Reverted in 1.3.1.** This release changed released `crop_resistant_hash` values,
+> which `squint/SPEC.md` §1 forbids. 1.3.1 restores the original rounding.
+
 H-H1 crop-rounding fix. Affects **`rosetta-squint-hash`** on **crates.io (1.0.0 → 1.0.1)**,
 **Maven Central (1.0.1 → 1.0.2)** and the **Swift tag `v1.1.6`**, plus the Maven umbrella
 **`rosetta-squint` (1.1.1 → 1.1.2)**, whose exact pin on the hash artifact moves to 1.0.2
@@ -223,6 +283,10 @@ not re-cut.
   (decode/spec/HEIC_REPRODUCIBILITY.md).
 
 ## [1.1.5] — 2026-10-28
+
+> **Hash change reverted in 1.3.1.** The 100:1 change below altered released Python hashes,
+> which `squint/SPEC.md` §1 forbids. 1.3.1 restores them. The Pillow 13 pass-order pin
+> (inputs between about 2:1 and 100:1) is kept: it is what keeps those hashes unchanged.
 
 Pillow security sweep. Affects **`rosetta-squint-hash`** (PyPI 1.0.1 → 1.1.0) and
 **`rosetta-squint`** (umbrella, PyPI 1.1.2 → 1.1.3) on **PyPI only**: the shipped Pillow

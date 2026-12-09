@@ -22,7 +22,9 @@ This module provides:
 - ``_spec_resize``: the one Lanczos resize every algorithm above goes
   through. It pins the separable pass order (horizontal, then vertical)
   that ``spec/SPEC.md`` §Step 4 defines, independent of which order the
-  installed Pillow happens to use (every Pillow picks the order per call).
+  installed Pillow happens to use (every Pillow picks the order per call),
+  except for inputs more than 100x taller than wide, which keep the
+  vertical-first order every release up to 1.0.1 produced.
 
 See ``__init__.py`` docstring and ``spec/SPEC.md`` §"Threshold tie-break"
 for the rationale.
@@ -73,7 +75,16 @@ def _spec_resize(image: Image.Image, size: tuple[int, int]) -> Image.Image:
         A new ``'L'``-mode image of ``size``.
     """
     width, height = size
-    horizontal = image.resize((width, image.size[1]), Image.Resampling.LANCZOS)
+    src_width, src_height = image.size
+    if src_height > src_width * 100 and height < src_height:
+        # Frozen pre-1.1.0 behaviour (squint/SPEC.md §1: a released hash
+        # never changes). rosetta-squint-hash <= 1.0.1 called Image.resize on
+        # Pillow <= 12.3, which runs the vertical pass first here; this
+        # reproduces that on any Pillow. The native ports differ on these
+        # inputs (hash/spec/legacy.json).
+        vertical = image.resize((src_width, height), Image.Resampling.LANCZOS)
+        return vertical.resize((width, height), Image.Resampling.LANCZOS)
+    horizontal = image.resize((width, src_height), Image.Resampling.LANCZOS)
     return horizontal.resize((width, height), Image.Resampling.LANCZOS)
 
 
@@ -129,8 +140,7 @@ def _composite_over_black_truncated(image: Image.Image) -> Image.Image:
     # etc. — let PIL handle the convert; alpha (if any embedded in a "P"
     # palette index) is not composited because non-RGBA / non-LA inputs don't
     # carry a separate alpha plane this composite step is responsible for.
-    # Native umbrellas drop the alpha their decoders return for these
-    # transparency keys before hashing (squint/SPEC.md §2).
+    # Native ports' decoders also expand "P" without alpha here.
     return image.convert("RGB")
 
 WHASH_DB4_ROBUST_EPS: float = 1e-12

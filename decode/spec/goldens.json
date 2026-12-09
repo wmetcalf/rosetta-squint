@@ -287,33 +287,12 @@
       "sha256": "981c7bec4f952bbca7aa80dfe397432942ffafba3915b97977e49a96dd500d58",
       "width": 16
     },
-    "gif/valid/local-palette-transparent.gif": {
-      "channels": 4,
-      "format": "gif",
-      "height": 48,
-      "sha256": "f5618d4c1e30a28e67feaecc15b9b707c5fd4d8a3d7379e570ac6a546fb61fa1",
-      "width": 64
-    },
     "gif/valid/multi-frame.gif": {
       "channels": 3,
       "format": "gif",
       "height": 16,
       "sha256": "981c7bec4f952bbca7aa80dfe397432942ffafba3915b97977e49a96dd500d58",
       "width": 16
-    },
-    "gif/valid/offset-frame-opaque.gif": {
-      "channels": 3,
-      "format": "gif",
-      "height": 30,
-      "sha256": "fdf10fd3ab27401bea0aeeec4fc7619174741a6638146598f41d0e019cd1075f",
-      "width": 40
-    },
-    "gif/valid/offset-frame-transparent.gif": {
-      "channels": 4,
-      "format": "gif",
-      "height": 30,
-      "sha256": "8b8bc36dc2786dd6332b47682e9c182d2b7e65950a8063ef7989f6c8d9da5020",
-      "width": 40
     },
     "gif/valid/rect-24x16.gif": {
       "channels": 3,
@@ -644,13 +623,6 @@
       "sha256": "83ab53863cf746efe2611c6b521cfbdefba4f5325cf123ab451c385035b394ef",
       "width": 256
     },
-    "png/valid/pal4-trns-partial.png": {
-      "channels": 4,
-      "format": "png",
-      "height": 48,
-      "sha256": "3071eedda165593fbf41ed3a5dc29158777ddfe8a4f3f4b1cb59cd375b43f335",
-      "width": 64
-    },
     "png/valid/peppers.png": {
       "channels": 4,
       "format": "png",
@@ -840,48 +812,6 @@
       "sha256": "63e7e46b0ec87320c8471261860a4318ab5e377b3381faedd81340b1a548058b",
       "width": 1200
     },
-    "png/valid/trns-key-gray1.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 30,
-      "sha256": "66ce941d353aebb29c6ad36886c363cf99bd88deb278b9a4eea888c1d4f7e59c",
-      "width": 40
-    },
-    "png/valid/trns-key-gray16.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 48,
-      "sha256": "f557ba8a037f88612a35bba5d69a51cd2dd1be2162b046520540ff4e84fa30a4",
-      "width": 64
-    },
-    "png/valid/trns-key-gray2.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 30,
-      "sha256": "103a74e9977b5e9a5046aef688d97029c9e45fbb849e3ae7bbd88087ea39eb10",
-      "width": 40
-    },
-    "png/valid/trns-key-gray8.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 48,
-      "sha256": "32fb142f1d99d5309659964424a08d219310429c5e73adabd25d10a84024e26e",
-      "width": 64
-    },
-    "png/valid/trns-key-rgb16.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 48,
-      "sha256": "0e20e88b2b795f0ce537dd2455891750993c27ad019b1b33913e76ac7d0866cc",
-      "width": 64
-    },
-    "png/valid/trns-key-rgb8.png": {
-      "channels": 3,
-      "format": "png",
-      "height": 48,
-      "sha256": "0e20e88b2b795f0ce537dd2455891750993c27ad019b1b33913e76ac7d0866cc",
-      "width": 64
-    },
     "tiff/valid/16x16-grayscale-lzw.tif": {
       "channels": 3,
       "format": "tiff",
@@ -1038,6 +968,6 @@
     }
   },
   "pillow_version": "13.0.0",
-  "regenerated_at": "2026-12-07T04:48:30Z",
+  "regenerated_at": "2026-10-27T14:13:34Z",
   "schema_version": 1
 }
