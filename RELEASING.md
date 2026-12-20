@@ -2,7 +2,7 @@
 
 This document covers how to cut a new release across all 5 registries. Run the steps in order — most registries have inter-crate ordering dependencies (the umbrella package needs the libs published first).
 
-Currently published on **crates.io**: `rosetta-squint` 1.2.0, `rosetta-squint-decode` 1.2.0, `rosetta-squint-hash` 1.0.2; on **npm**: `rosetta-squint` 1.1.2, `rosetta-squint-decode` 1.1.1, `rosetta-squint-hash` 1.0.0; on **PyPI**: `rosetta-squint-hash` 1.1.0, `rosetta-squint` 1.1.3; on **Maven Central**: `rosetta-squint-hash` 1.0.2, `rosetta-squint-decode` 1.1.2, `rosetta-squint` 1.1.4; **Go**: `imagehash` v1.0.2, `imagedecode` v1.2.0, `squint` v1.2.0; **Swift**: tag `v1.2.0` (CHANGELOG 1.2.0). Update this line after each publish.
+Currently published on **crates.io**: `rosetta-squint` 1.3.1, `rosetta-squint-decode` 1.3.1, `rosetta-squint-hash` 1.0.3; on **npm**: `rosetta-squint` 1.1.3, `rosetta-squint-decode` 1.1.2, `rosetta-squint-hash` 1.0.0; on **PyPI**: `rosetta-squint-hash` 1.1.1, `rosetta-squint` 1.1.4; on **Maven Central**: `rosetta-squint-hash` 1.0.3, `rosetta-squint-decode` 1.1.3, `rosetta-squint` 1.1.5; **Go**: `imagehash` v1.0.2, `imagedecode` v1.3.1, `squint` v1.3.1; **Swift**: tag `v1.3.1`. **A released hash never changes** (`squint/SPEC.md` §1): before any release, confirm every port still matches `squint/spec/legacy.json` and `hash/spec/legacy.json`. Update this line after each publish.
 
 ## Quick map
 

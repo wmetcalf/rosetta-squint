@@ -43,7 +43,7 @@
     "node": ">=18"
   },
   "bin": {
-    "squint-cli": "./scripts/squint-cli.mjs"
+    "squint-cli": "scripts/squint-cli.mjs"
   },
   "scripts": {
     "build": "tsc",
