@@ -11,6 +11,9 @@ documentation = "https://docs.rs/rosetta-squint-decode"
 readme = "README.md"
 categories = ["multimedia::images", "multimedia::encoding"]
 keywords = ["image", "decoder", "pillow", "byte-exact", "libheif"]
+# Explicit so the manifest parses without build.rs present (Dependabot
+# fetches only Cargo.toml for path deps; implicit detection then fails).
+build = "build.rs"
 links = "rid_jpeg_shim"
 
 [dependencies]

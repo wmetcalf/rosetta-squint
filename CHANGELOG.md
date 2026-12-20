@@ -2,7 +2,7 @@
 
 All notable changes to rosetta-squint go here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.3.1] — Unreleased
+## [1.3.1] — 2026-12-08
 
 **Restores every released hash that a later release changed.** A released hash must never
 change (`squint/SPEC.md` §1). Releases 1.1.5, 1.1.6 and 1.1.8 each changed some, to make a
