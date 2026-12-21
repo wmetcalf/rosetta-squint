@@ -82,7 +82,7 @@ jobs:
           # Retry: Maven Central intermittently returns HTTP 429 to shared runners
           # when resolving the install plugin; Maven's own retries are too short.
           for attempt in 1 2 3 4 5; do
-            mvn -B -ntp install:install-file \
+            mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
             -Dfile=/usr/share/java/turbojpeg.jar \
             -DgroupId=org.libjpeg-turbo \
             -DartifactId=turbojpeg \
