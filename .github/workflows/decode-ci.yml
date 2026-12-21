@@ -79,12 +79,20 @@ jobs:
       - name: Install turbojpeg.jar into local Maven repo
         if: matrix.port == 'java'
         run: |
-          mvn install:install-file \
+          # Retry: Maven Central intermittently returns HTTP 429 to shared runners
+          # when resolving the install plugin; Maven's own retries are too short.
+          for attempt in 1 2 3 4 5; do
+            mvn -B -ntp install:install-file \
             -Dfile=/usr/share/java/turbojpeg.jar \
             -DgroupId=org.libjpeg-turbo \
             -DartifactId=turbojpeg \
             -Dversion=2.1.5 \
-            -Dpackaging=jar
+            -Dpackaging=jar \
+            && break
+            [ "$attempt" = 5 ] && exit 1
+            echo "install-file failed (attempt $attempt); retrying in $((attempt*30))s"
+            sleep $((attempt*30))
+          done
 
       - name: Java — mvn test
         if: matrix.port == 'java'
