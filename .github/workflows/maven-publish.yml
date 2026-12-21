@@ -35,7 +35,7 @@ jobs:
       # Mirrors the apt install step in decode-ci.yml.
       - name: Install native libraries (Ubuntu)
         run: |
-          sudo apt-get update -qq
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* && sudo apt-get update -qq
           sudo apt-get install -y \
             libturbojpeg libturbojpeg0-dev libturbojpeg-java \
             libwebp-dev libsharpyuv-dev \

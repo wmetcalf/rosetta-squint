@@ -54,7 +54,7 @@ jobs:
       - name: Install system libs (Java build needs turbojpeg/webp/heif)
         if: matrix.language == 'java'
         run: |
-          sudo apt-get update -qq
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* && sudo apt-get update -qq
           sudo apt-get install -y \
             libturbojpeg libturbojpeg0-dev libturbojpeg-java \
             libwebp-dev libsharpyuv-dev libtiff-dev \
