@@ -22,6 +22,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Dev-tool majors that break CI rather than fix anything: fast-check 5
+    # needs Node 22 (CI + engines are Node 20/18); TypeScript majors need a
+    # deliberate migration. Patch/minor still arrive.
+    ignore:
+      - dependency-name: "fast-check"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
     directories:
@@ -32,6 +40,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # imagehash is the Python reference implementation; a major bump changes
+    # released hashes (4.3.2 -> 5.x fails the spec drift check). Released
+    # hashes never change (squint/SPEC.md §1), so majors are ignored.
+    ignore:
+      - dependency-name: "imagehash"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
     directories:
