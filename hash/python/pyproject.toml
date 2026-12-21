@@ -24,7 +24,7 @@ authors = [
 #   pip install rosetta-squint-hash[unpinned]
 # and verify your output matches against spec/goldens.json yourself.
 dependencies = [
-    "imagehash==4.3.2",
+    "imagehash==5.0.3",
     "numpy>=1.26,<3.0",
     "Pillow>=13.0,<14",     # tested against 13.0.0; the Lanczos pass order is pinned in-package (_spec_resize), so minor/patch Pillow updates are safe
     "PyWavelets>=1.5,<2.0",
@@ -38,7 +38,7 @@ test = [
 # packages requiring a different Pillow or imagehash version. Caveat
 # emptor — cross-port byte-exact parity is no longer guaranteed.
 unpinned = [
-    "imagehash>=4.3.2,<5.0",
+    "imagehash>=4.3.2,<6.0",
     "Pillow>=13,<15",
 ]
 
