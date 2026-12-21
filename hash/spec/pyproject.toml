@@ -5,7 +5,7 @@ description = "Bit-level reference spec and golden values for rosetta-squint-has
 requires-python = ">=3.11,<3.13"
 
 dependencies = [
-    "imagehash==4.3.2",
+    "imagehash==5.0.3",
     "Pillow==13.0.0",
     "numpy>=1.26,<3.0",
     "scipy>=1.11,<1.18",
