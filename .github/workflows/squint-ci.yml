@@ -410,7 +410,9 @@ jobs:
           /tmp/squint-audit-venv/bin/pip install ./hash/python
           /tmp/squint-audit-venv/bin/pip install ./squint/python
           /tmp/squint-audit-venv/bin/pip install pip-audit
-          /tmp/squint-audit-venv/bin/pip-audit --skip-editable
+          # TEMPORARY: CVE-2026-137940 (Pillow ImageMath divide/modulo crash) has no released fix;
+          # rosetta-squint never calls ImageMath. Remove this ignore once Pillow 13.1.0 is on PyPI.
+          /tmp/squint-audit-venv/bin/pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
       # Go — govulncheck against the squint Go module. Use a recent stable
       # toolchain so stdlib CVEs in patch releases don't false-positive.
