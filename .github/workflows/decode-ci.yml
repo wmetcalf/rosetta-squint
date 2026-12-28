@@ -205,9 +205,11 @@ jobs:
       - name: Install pip-audit
         if: matrix.ecosystem == 'python'
         run: python -m pip install --upgrade pip pip-audit
+      # TEMPORARY: CVE-2026-137940 (Pillow ImageMath divide/modulo crash) has no released fix;
+      # rosetta-squint never calls ImageMath. Remove this ignore once Pillow 13.1.0 is on PyPI.
       - name: pip-audit (spec deps)
         if: matrix.ecosystem == 'python'
-        run: pip-audit -r decode/spec/requirements.txt
+        run: pip-audit -r decode/spec/requirements.txt --ignore-vuln CVE-2026-137940
 
       # Go — govulncheck (Go vulnerability database; covers stdlib + module deps).
       # Use a recent stable Go toolchain so stdlib CVEs fixed in patch releases
